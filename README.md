@@ -1,0 +1,68 @@
+# RepoSense
+
+AI-powered GitHub Issue Triage Assistant: given an issue title and description,
+predict one of Bug / Feature / Question / Documentation. Primary model is a
+fine-tuned DistilBERT. See `00_PROJECT_OVERVIEW.md` for the full handoff.
+
+## Setup (Step 01 — verified 2026-12-15)
+
+Target: macOS Apple Silicon, Python 3.11.
+
+```bash
+# Python 3.11 via uv (already installed on this machine); alternatively use
+# python3.11 from Homebrew/pyenv if present.
+uv python install 3.11
+uv venv --seed --python 3.11 .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Equivalent without uv, if `python3.11` is on PATH:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+`requirements.txt` is a full `pip freeze` of the working `.venv` (167 pinned
+packages), so the commands above reproduce this exact environment.
+
+## Verify
+
+```bash
+source .venv/bin/activate
+python -c "import torch; print(torch.__version__, torch.backends.mps.is_available())"
+ls -lh data/raw/
+```
+
+Verified on this machine: Python 3.11.18, torch 2.15.0, MPS built and
+available (tensor test passed). Key versions: transformers 5.27.1,
+datasets 5.2.0, scikit-learn 1.9.1, pandas 3.1.2, numpy 2.4.6, streamlit 1.68.0.
+
+## Data
+
+Official NLBSE'23 dataset, downloaded from the archive URLs in
+`00_PROJECT_OVERVIEW.md` (do **not** run `1-Dataset.ipynb` in the reference
+repo — it queries BigQuery):
+
+- `data/raw/nlbse23-issue-classification-train.csv` — 1,275,881 rows
+- `data/raw/nlbse23-issue-classification-test.csv` — 142,320 rows
+- Columns (both files): `id, labels, title, body, author_association`
+
+**Never edit the raw CSVs.** Cleaned/split data goes in `data/processed/`.
+The reference repo in `issue-report-classification/` is upstream code, not
+RepoSense source — RepoSense code lives in `src/`.
+
+## Layout
+
+```text
+data/raw/        unchanged downloaded CSVs
+data/processed/  cleaned/split data (later steps)
+notebooks/       exploration and experiments
+src/             reusable Python modules/scripts
+models/          saved trained model artifacts
+app/             Streamlit interface (later step)
+results/         metrics/, plots/, predictions/
+```
