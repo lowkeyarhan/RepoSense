@@ -1,0 +1,204 @@
+{
+  "majority": {
+    "model": "majority",
+    "majority_label": "bug",
+    "train_rows": 100000,
+    "eval_rows": 121148,
+    "seed": 42,
+    "train_time_s": 0.0,
+    "predict_time_s": 0.0,
+    "macro_f1": 0.1733,
+    "weighted_f1": 0.3679,
+    "accuracy": 0.5306,
+    "per_class": {
+      "bug": {
+        "precision": 0.5306,
+        "recall": 1.0,
+        "f1-score": 0.6934
+      },
+      "feature": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0
+      },
+      "question": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0
+      },
+      "documentation": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        64285,
+        0,
+        0,
+        0
+      ],
+      [
+        44042,
+        0,
+        0,
+        0
+      ],
+      [
+        7413,
+        0,
+        0,
+        0
+      ],
+      [
+        5408,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "logreg": {
+    "config": {
+      "family": "logreg",
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "C": 1.0,
+      "class_weight": "balanced"
+    },
+    "train_rows": 100000,
+    "eval_rows": 121148,
+    "seed": 42,
+    "train_time_s": 36.19,
+    "predict_time_s": 11.54,
+    "macro_f1": 0.7037,
+    "weighted_f1": 0.8266,
+    "accuracy": 0.8199,
+    "per_class": {
+      "bug": {
+        "precision": 0.9064,
+        "recall": 0.8511,
+        "f1-score": 0.8779
+      },
+      "feature": {
+        "precision": 0.8424,
+        "recall": 0.8242,
+        "f1-score": 0.8332
+      },
+      "question": {
+        "precision": 0.4364,
+        "recall": 0.6294,
+        "f1-score": 0.5154
+      },
+      "documentation": {
+        "precision": 0.5213,
+        "recall": 0.6751,
+        "f1-score": 0.5883
+      }
+    },
+    "confusion_matrix": [
+      [
+        54714,
+        4855,
+        3504,
+        1212
+      ],
+      [
+        3641,
+        36300,
+        2168,
+        1933
+      ],
+      [
+        1538,
+        1001,
+        4666,
+        208
+      ],
+      [
+        469,
+        934,
+        354,
+        3651
+      ]
+    ]
+  },
+  "linearsvc": {
+    "config": {
+      "family": "linearsvc",
+      "analyzer": "word",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 100000,
+      "C": 0.1,
+      "class_weight": "balanced"
+    },
+    "train_rows": 100000,
+    "eval_rows": 121148,
+    "seed": 42,
+    "train_time_s": 27.24,
+    "predict_time_s": 12.45,
+    "macro_f1": 0.722,
+    "weighted_f1": 0.8411,
+    "accuracy": 0.842,
+    "per_class": {
+      "bug": {
+        "precision": 0.8886,
+        "recall": 0.8962,
+        "f1-score": 0.8924
+      },
+      "feature": {
+        "precision": 0.8439,
+        "recall": 0.847,
+        "f1-score": 0.8454
+      },
+      "question": {
+        "precision": 0.5506,
+        "recall": 0.5196,
+        "f1-score": 0.5347
+      },
+      "documentation": {
+        "precision": 0.633,
+        "recall": 0.5987,
+        "f1-score": 0.6154
+      }
+    },
+    "confusion_matrix": [
+      [
+        57613,
+        4432,
+        1567,
+        673
+      ],
+      [
+        4351,
+        37302,
+        1330,
+        1059
+      ],
+      [
+        2215,
+        1201,
+        3852,
+        145
+      ],
+      [
+        657,
+        1266,
+        247,
+        3238
+      ]
+    ]
+  },
+  "reload_check": {
+    "predicted_label_id": 0,
+    "predicted_label": "bug"
+  }
+}
