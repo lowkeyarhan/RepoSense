@@ -29,6 +29,18 @@ python -m pip install -r requirements.txt
 `requirements.txt` is a full `pip freeze` of the working `.venv` (167 pinned
 packages), so the commands above reproduce this exact environment.
 
+## Environment variables
+
+```bash
+cp .env.example .env   # then set NVIDIA_API_KEY=nvapi-... in .env (git-ignored)
+```
+
+Configurable in `.env` (loaded by `src/llm_config.py`, real env vars win):
+`NVIDIA_API_KEY`, `NVIDIA_BASE_URL` (default `https://integrate.api.nvidia.com/v1`),
+`LLM_MODEL_A` / `LLM_MODEL_B` (Step 05 NIM models), `LLM_TEMPERATURE`,
+`LLM_MAX_TOKENS`, `LLM_TIMEOUT_S`, `LLM_MAX_RETRIES`, `LLM_MIN_INTERVAL_S`,
+`LLM_SAMPLE_PER_CLASS`, `LLM_SAMPLE_SEED`, `LLM_BODY_MAX_CHARS`.
+
 ## Verify
 
 ```bash

@@ -1,0 +1,66 @@
+"""Unit tests for src/llm_config.py — run: .venv/bin/python -m unittest tests.test_llm_config -v"""
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from llm_config import LLMConfig, parse_env_file  # noqa: E402
+
+
+class TestParseEnvFile(unittest.TestCase):
+    def test_comments_quotes_and_blanks(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / ".env"
+            p.write_text('# comment\n\nKEY=value\nQUOTED="a b"\nNOEQUALS\nEMPTY=\n')
+            self.assertEqual(parse_env_file(p), {"KEY": "value", "QUOTED": "a b", "EMPTY": ""})
+
+    def test_missing_file_is_empty_dict(self):
+        self.assertEqual(parse_env_file("/nonexistent/.env"), {})
+
+
+class TestLLMConfig(unittest.TestCase):
+    def _write_env(self, root: Path, text: str) -> Path:
+        p = root / ".env"
+        p.write_text(text)
+        return p
+
+    def test_defaults_from_env_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self._write_env(Path(d), "NVIDIA_API_KEY=nvapi-test\nLLM_MODEL_A=qwen/qwen2.5-7b-instruct\n")
+            with patch.dict(os.environ, {}, clear=True):
+                cfg = LLMConfig.from_env(p)
+            self.assertEqual(cfg.api_key, "nvapi-test")
+            self.assertEqual(cfg.model_a, "qwen/qwen2.5-7b-instruct")
+            self.assertEqual(cfg.model_b, "google/gemma-4-31b-it")
+            self.assertEqual(cfg.chat_url, "https://integrate.api.nvidia.com/v1/chat/completions")
+            cfg.validate()  # must not raise
+
+    def test_real_env_overrides_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self._write_env(Path(d), "NVIDIA_API_KEY=file-key\nLLM_TEMPERATURE=0.7\n")
+            with patch.dict(os.environ, {"NVIDIA_API_KEY": "env-key"}, clear=True):
+                cfg = LLMConfig.from_env(p)
+            self.assertEqual(cfg.api_key, "env-key")
+            self.assertEqual(cfg.temperature, 0.7)
+
+    def test_missing_key_fails_validation(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self._write_env(Path(d), "NVIDIA_BASE_URL=https://example.test/v1\n")
+            with patch.dict(os.environ, {}, clear=True):
+                cfg = LLMConfig.from_env(p)
+            with self.assertRaises(ValueError):
+                cfg.validate()
+            cfg.validate(require_key=False)  # ok without key when not required
+
+    def test_repo_env_example_parses(self):
+        root = Path(__file__).resolve().parent.parent
+        cfg = LLMConfig.from_env(root / ".env.example")
+        self.assertEqual(cfg.models, ("qwen/qwen2.5-7b-instruct", "google/gemma-4-31b-it"))
+        self.assertEqual(cfg.sample_per_class, 100)
+
+
+if __name__ == "__main__":
+    unittest.main()
