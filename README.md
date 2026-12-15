@@ -66,3 +66,10 @@ models/          saved trained model artifacts
 app/             Streamlit interface (later step)
 results/         metrics/, plots/, predictions/
 ```
+
+## Step 01 verification (2026-12-15)
+
+- Imports OK in a fresh activated shell; MPS built/available, tensor test passed.
+- Train CSV: 1,275,881 rows, sha256 `1a914b8c737e6067c452f56aec6e03a87b347159ba797cf677db17a2eb75ee24`
+- Test CSV: 142,320 rows, sha256 `97baf4adbb5ed834aebf0fd2cb5ac565f98eda68e54b1125ab635d9d225b68a4`
+- Raw CSVs are git-ignored (too large for GitHub) and must never be edited.
