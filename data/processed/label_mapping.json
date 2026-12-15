@@ -1,0 +1,14 @@
+{
+  "label_mapping": {
+    "bug": 0,
+    "feature": 1,
+    "question": 2,
+    "documentation": 3
+  },
+  "class_names": [
+    "Bug",
+    "Feature / Enhancement",
+    "Question",
+    "Documentation"
+  ]
+}

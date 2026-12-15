@@ -51,7 +51,17 @@ repo — it queries BigQuery):
 - `data/raw/nlbse23-issue-classification-test.csv` — 142,320 rows
 - Columns (both files): `id, labels, title, body, author_association`
 
-**Never edit the raw CSVs.** Cleaned/split data goes in `data/processed/`.
+**Never edit the raw CSVs.** Cleaned/split data goes in `data/processed/`:
+
+```bash
+python src/preprocessing.py                                    # rebuild processed Parquet artifacts (seed 42)
+python -m unittest discover -s tests -v                        # preprocessing unit tests
+```
+
+Processed artifacts (git-ignored): `train_clean.parquet` (1,090,323 rows),
+`validation.parquet` (121,148), `test_clean.parquet` (142,320, official split
+preserved), `sample_train_20k.parquet`. Load via `src/data_loader.py`.
+Decisions/policy: `results/cleaning_decisions.md`.
 The reference repo in `issue-report-classification/` is upstream code, not
 RepoSense source — RepoSense code lives in `src/`.
 
