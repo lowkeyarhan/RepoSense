@@ -6,3 +6,4 @@ data/raw/*.csv
 data/raw/*.tar.gz
 issue-report-classification/
 data/processed/*.parquet
+.env
