@@ -34,7 +34,7 @@ class TestLLMConfig(unittest.TestCase):
                 cfg = LLMConfig.from_env(p)
             self.assertEqual(cfg.api_key, "nvapi-test")
             self.assertEqual(cfg.model_a, "qwen/qwen2.5-7b-instruct")
-            self.assertEqual(cfg.model_b, "google/gemma-4-31b-it")
+            self.assertEqual(cfg.model_b, "poolside/laguna-xs-2.1")
             self.assertEqual(cfg.chat_url, "https://integrate.api.nvidia.com/v1/chat/completions")
             cfg.validate()  # must not raise
 
@@ -58,7 +58,7 @@ class TestLLMConfig(unittest.TestCase):
     def test_repo_env_example_parses(self):
         root = Path(__file__).resolve().parent.parent
         cfg = LLMConfig.from_env(root / ".env.example")
-        self.assertEqual(cfg.models, ("qwen/qwen2.5-7b-instruct", "google/gemma-4-31b-it"))
+        self.assertEqual(cfg.models, ("minimaxai/minimax-m3.1-flash", "poolside/laguna-xs-2.1"))
         self.assertEqual(cfg.sample_per_class, 100)
 
 

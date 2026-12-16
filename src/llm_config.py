@@ -32,14 +32,14 @@ def parse_env_file(path: str | Path) -> dict[str, str]:
 class LLMConfig:
     api_key: str = ""
     base_url: str = "https://integrate.api.nvidia.com/v1"
-    model_a: str = "qwen/qwen2.5-7b-instruct"
-    model_b: str = "google/gemma-4-31b-it"
+    model_a: str = "minimaxai/minimax-m3.1-flash"
+    model_b: str = "poolside/laguna-xs-2.1"
     temperature: float = 0.0
     top_p: float = 1.0
-    max_tokens: int = 64
+    max_tokens: int = 1024
     timeout_s: float = 60.0
-    max_retries: int = 3
-    min_interval_s: float = 1.6  # ~37 req/min, safely under the free-tier 40/min
+    max_retries: int = 8
+    min_interval_s: float = 1.6  # ~37 req/min, safely under the free-tier 40/min cap
     sample_per_class: int = 100
     sample_seed: int = 42
     body_max_chars: int = 2000
