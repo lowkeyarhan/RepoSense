@@ -9,7 +9,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from llm_baselines import (  # noqa: E402
-    RESPONSE_FIELDS, NIMClient, build_prompt, evaluate_model, parse_label,
+    RESPONSE_FIELDS, NIMClient, RateLimiter, build_prompt, evaluate_model, parse_label,
 )
 from llm_config import LLMConfig  # noqa: E402
 
@@ -116,7 +116,46 @@ class _StubClient:
         return {"raw_output": "bug", "finish_reason": "stop", "latency_s": 0.1, "attempts": 1}
 
 
+class TestRateLimiter(unittest.TestCase):
+    def test_spacing_with_fake_clock(self):
+        now = [100.0]
+        sleeps = []
+
+        def fake_sleep(s):
+            sleeps.append(s)
+            now[0] += s
+
+        lim = RateLimiter(0.5, sleep=fake_sleep, clock=lambda: now[0])
+        lim.wait(); lim.wait(); lim.wait()
+        self.assertEqual(sleeps, [0.5, 0.5])
+
+
 class TestEvaluateResumeAndMetrics(unittest.TestCase):
+    def test_parallel_evaluate_each_record_once(self):
+        import threading
+
+        class CountingStub:
+            def __init__(self):
+                self.calls = 0
+                self.lock = threading.Lock()
+
+            def complete(self, prompt, model, max_tokens=None, system=None):
+                with self.lock:
+                    self.calls += 1
+                return {"raw_output": "bug", "finish_reason": "stop", "latency_s": 0.1, "attempts": 1}
+
+        sample = pd.DataFrame({
+            "id": list(range(1, 9)), "label_id": [0, 1, 2, 3] * 2,
+            "label": ["bug", "feature", "question", "documentation"] * 2,
+            "title": [f"t{i}" for i in range(8)], "body": [f"b{i}" for i in range(8)],
+        })
+        with tempfile.TemporaryDirectory() as d:
+            stub = CountingStub()
+            records = evaluate_model("m/par", sample, stub, _cfg(workers=4, sample_per_class=2), Path(d))
+            self.assertEqual(len(records), 8)
+            self.assertEqual(stub.calls, 8)
+            for rec in records:
+                self.assertEqual(list(rec.keys()), list(RESPONSE_FIELDS))
     def test_checkpoint_resume_skips_done(self):
         sample = pd.DataFrame({
             "id": [1, 2], "label_id": [0, 0], "label": ["bug", "bug"],

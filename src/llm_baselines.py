@@ -3,7 +3,7 @@
 Runs prompted models from .env (src/llm_config.py) over a fixed balanced
 validation sample and writes one JSONL file per model under
 results/predictions/. Every record, for every model, uses the exact same
-schema (RESPONSE_FIELDS, modeled on llm_qwen_qwen4...jsonl):
+schema (RESPONSE_FIELDS, modeled on the earlier llm_qwen_qwen4...jsonl format):
 
     id, model, true_label, true_label_id, raw_output,
     parsed_label, parse_status, finish_reason, latency_s, attempts
@@ -17,8 +17,11 @@ Usage:
 """
 import argparse
 import json
+import random
 import re
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import numpy as np
@@ -114,22 +117,62 @@ def parse_label(raw: str | None) -> tuple[str | None, str]:
     return None, "ambiguous" if found else "invalid"
 
 
+class RateLimiter:
+    """Thread-safe global pacing: reserves request-start slots min_interval_s apart."""
+
+    def __init__(self, min_interval_s: float, sleep=time.sleep, clock=time.monotonic):
+        self.min_interval_s = min_interval_s
+        self._sleep = sleep
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._next_at = 0.0
+
+    def wait(self):
+        if self.min_interval_s <= 0:
+            return
+        with self._lock:
+            now = self._clock()
+            start = max(now, self._next_at)
+            self._next_at = start + self.min_interval_s
+            delay = start - now
+        if delay > 0:
+            self._sleep(delay)
+
+
 class NIMClient:
     """Minimal OpenAI-compatible NIM client: pacing + retry/backoff. Session injectable for tests."""
 
-    def __init__(self, cfg: LLMConfig, session=None, sleep=time.sleep, clock=time.monotonic):
+    def __init__(self, cfg: LLMConfig, session=None, sleep=time.sleep, clock=time.monotonic, limiter=None):
         self.cfg = cfg
         self.session = session or requests.Session()
         self._sleep = sleep
         self._clock = clock
         self._last_start = None
+        self._limiter = limiter
 
     def _pace(self):
+        if self._limiter is not None:
+            self._limiter.wait()
+            self._last_start = self._clock()
+            return
         if self._last_start is not None and self.cfg.min_interval_s > 0:
             wait = self.cfg.min_interval_s - (self._clock() - self._last_start)
             if wait > 0:
                 self._sleep(wait)
         self._last_start = self._clock()
+
+    def _retry_sleep(self, resp, attempt: int):
+        retry_after = None
+        if resp is not None:
+            raw = resp.headers.get("Retry-After") if getattr(resp, "headers", None) else None
+            try:
+                retry_after = float(raw) if raw is not None else None
+            except (TypeError, ValueError):
+                retry_after = None
+        if retry_after is not None:
+            self._sleep(min(retry_after, 120.0))
+        else:
+            self._sleep(min(60.0, 2.0 * (2 ** attempt)) + random.uniform(0, 1))
 
     def complete(self, prompt: str, model: str, max_tokens: int | None = None,
                  system: str | None = None) -> dict:
@@ -164,7 +207,7 @@ class NIMClient:
                 if resp.status_code not in (429, 500, 502, 503, 504):
                     raise RuntimeError(f"NIM request failed (non-retryable): {last_error}")
             if attempt < self.cfg.max_retries:
-                self._sleep(min(60.0, 2.0 * (2 ** attempt)))
+                self._retry_sleep(resp, attempt)
         raise RuntimeError(f"NIM request failed after retries: {last_error}")
 
 
@@ -200,7 +243,7 @@ def select_sample(per_class: int, seed: int, split: str = "validation") -> pd.Da
         chosen.update(meta["id"].iloc[take].astype(int).tolist())
     rows = []
     for batch in pq.ParquetFile(path).iter_batches(
-            batch_size=20_000, columns=["id", "label_id", "label", "title", "body"]):
+            batch_size=20_000, columns=["id", "label_id", "label", "title", "body", "text"]):
         df = batch.to_pandas()
         sel = df[df["id"].isin(chosen)]
         if len(sel):
@@ -231,19 +274,56 @@ def evaluate_model(model: str, sample: pd.DataFrame, client: NIMClient,
     path = predictions_dir / f"llm_{slugify_model(model)}_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl"
     done = _load_checkpoint(path)
     records = dict(done)
+    pending = [row for row in sample.itertuples(index=False) if int(row.id) not in done]
+
+    def run_one(row, cl) -> dict:
+        prompt = build_prompt(row.title, row.body, cfg.body_max_chars)
+        result = cl.complete("", model, max_tokens=max(cfg.max_tokens, MAX_TOKENS_FLOOR),
+                             system=prompt)  # HTTP errors abort; completed rows stay checkpointed
+        parsed, status = parse_label(result["raw_output"])
+        return make_record(row.id, model, row.label, row.label_id, result, parsed, status)
+
     with path.open("a", encoding="utf-8") as fh:
-        for row in sample.itertuples(index=False):
-            rid = int(row.id)
-            if rid in done:
-                continue
-            prompt = build_prompt(row.title, row.body, cfg.body_max_chars)
-            result = client.complete("", model, max_tokens=max(cfg.max_tokens, MAX_TOKENS_FLOOR),
-                                     system=prompt)  # HTTP errors abort; completed rows stay checkpointed
-            parsed, status = parse_label(result["raw_output"])
-            rec = make_record(rid, model, row.label, row.label_id, result, parsed, status)
-            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
-            fh.flush()
-            records[rid] = rec
+        write_lock = threading.Lock()
+
+        def write(rec):
+            with write_lock:
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                fh.flush()
+            records[int(rec["id"])] = rec
+
+        if cfg.workers <= 1 or len(pending) <= 1:
+            for row in pending:
+                write(run_one(row, client))
+        else:
+            limiter = RateLimiter(cfg.min_interval_s)
+            local = threading.local()
+
+            def get_client():
+                if not isinstance(client, NIMClient):
+                    return client  # injected stub/fake: shared as-is
+                cl = getattr(local, "client", None)
+                if cl is None:  # requests.Session is not thread-safe; one per worker thread
+                    cl = NIMClient(cfg, limiter=limiter)
+                    local.client = cl
+                return cl
+
+            def task(row):
+                rec = run_one(row, get_client())
+                write(rec)
+                return rec
+
+            executor = ThreadPoolExecutor(max_workers=cfg.workers)
+            try:
+                futures = [executor.submit(task, row) for row in pending]
+                for i, fut in enumerate(as_completed(futures), 1):
+                    fut.result()  # first HTTP error aborts; checkpoint keeps finished rows
+                    if i % 50 == 0:
+                        print(f"  {model}: {len(done) + i}/{len(sample)} records")
+            except BaseException:
+                executor.shutdown(wait=False, cancel_futures=True)
+                raise
+            executor.shutdown(wait=True)
     ordered = [records[int(i)] for i in sample["id"]]
     pd.DataFrame(ordered, columns=list(RESPONSE_FIELDS)).to_csv(path.with_suffix(".csv"), index=False)
     return ordered
