@@ -83,6 +83,9 @@ def llm_predictions(sample: pd.DataFrame, cfg: LLMConfig, predictions_dir: Path 
         missing = [i for i in sample_ids if i not in by_id]
         if missing:
             raise ValueError(f"{path}: {len(missing)} sample ids missing (incomplete generation)")
+        extra = [i for i in by_id if i not in set(sample_ids)]
+        if extra:
+            raise ValueError(f"{path}: {len(extra)} ids not in the fixed sample (misaligned generation)")
         preds[model] = [by_id[i] for i in sample_ids]
     return preds
 
