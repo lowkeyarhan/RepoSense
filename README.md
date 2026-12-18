@@ -2,7 +2,7 @@
 
 AI-powered GitHub Issue Triage Assistant: given an issue title and description,
 predict one of Bug / Feature / Question / Documentation. Primary model is a
-fine-tuned DistilBERT. See `00_PROJECT_OVERVIEW.md` for the full handoff.
+fine-tuned DistilBERT. See `docs/PROJECT_OVERVIEW.md` for the full handoff.
 
 ## Setup (Step 01 — verified 2026-12-15)
 
@@ -35,7 +35,7 @@ packages), so the commands above reproduce this exact environment.
 cp .env.example .env   # then set NVIDIA_API_KEY=nvapi-... in .env (git-ignored)
 ```
 
-Configurable in `.env` (loaded by `src/llm_config.py`, real env vars win).
+Configurable in `.env` (loaded by `reposense/config.py`, real env vars win).
 Providers are per-model (`ollama` | `transformers` | `nim`): `LLM_PROVIDER_A` / `LLM_PROVIDER_B`,
 `LLM_MODEL_A` / `LLM_MODEL_B` (Step 05 local pair: MiMo-V2.6-9B + Ornith-1.5-9B via Ollama),
 `OLLAMA_BASE_URL`, `LLM_DEVICE`, and for hosted NIM only `LLM_API_KEY` / `LLM_BASE_URL`
@@ -58,7 +58,7 @@ datasets 5.2.0, scikit-learn 1.9.1, pandas 3.1.2, numpy 2.4.6, streamlit 1.68.0.
 ## Data
 
 Official NLBSE'23 dataset, downloaded from the archive URLs in
-`00_PROJECT_OVERVIEW.md` (do **not** run `1-Dataset.ipynb` in the reference
+`docs/PROJECT_OVERVIEW.md` (do **not** run `1-Dataset.ipynb` in the reference
 repo — it queries BigQuery):
 
 - `data/raw/nlbse23-issue-classification-train.csv` — 1,275,881 rows
@@ -68,27 +68,31 @@ repo — it queries BigQuery):
 **Never edit the raw CSVs.** Cleaned/split data goes in `data/processed/`:
 
 ```bash
-python src/preprocessing.py                                    # rebuild processed Parquet artifacts (seed 42)
+PYTHONPATH=src python -m reposense.data.preprocessing                                    # rebuild processed Parquet artifacts (seed 42)
 python -m unittest discover -s tests -v                        # preprocessing unit tests
 ```
 
 Processed artifacts (git-ignored): `train_clean.parquet` (1,090,323 rows),
 `validation.parquet` (121,148), `test_clean.parquet` (142,320, official split
-preserved), `sample_train_20k.parquet`. Load via `src/data_loader.py`.
-Decisions/policy: `results/cleaning_decisions.md`.
-The reference repo in `issue-report-classification/` is upstream code, not
+preserved), `sample_train_20k.parquet`. Load via `reposense/data/data_loader.py`.
+Decisions/policy: `outputs/cleaning_decisions.md`.
+The reference repo in `references/issue-report-classification/` is upstream code, not
 RepoSense source — RepoSense code lives in `src/`.
 
 ## Layout
 
 ```text
-data/raw/        unchanged downloaded CSVs
-data/processed/  cleaned/split data (later steps)
-notebooks/       exploration and experiments
-src/             reusable Python modules/scripts
-models/          saved trained model artifacts
-app/             Streamlit interface (later step)
-results/         metrics/, plots/, predictions/
+docs/                  project docs + step handoffs (start: docs/DEVELOPMENT_ROADMAP.md)
+src/reposense/         data/ (preprocessing, loader, profile) · models/ (classical, llm, distilbert)
+                       evaluation/ (metrics, comparison, report) · inference/ · config.py
+data/raw/              unchanged downloaded CSVs
+data/processed/        Parquet artifacts (git-ignored; rebuild: PYTHONPATH=src python -m reposense.data.preprocessing)
+notebooks/             01 exploration · 02 preprocessing · 03 classical · 04 llm (05 distilbert in Step 06)
+artifacts/models/      classical/ (joblib) · llm/ · distilbert/
+outputs/               metrics/ · plots/ · predictions/ (+ dataset_profile/cleaning_decisions reports)
+app/                   Streamlit app (Step 08)
+references/            official NLBSE'23 reference repo (upstream, not RepoSense code)
+tests/                 unit tests (PYTHONPATH=src via test sys.path)
 ```
 
 ## Step 01 verification (2026-12-15)

@@ -88,9 +88,9 @@ Write `results/final_evaluation.md`.
 ## Deliverables
 
 - `src/evaluate.py`
-- Test predictions under `results/predictions/`
-- Metrics JSON/CSV under `results/metrics/`
-- Plots under `results/plots/`
+- Test predictions under `outputs/predictions/`
+- Metrics JSON/CSV under `outputs/metrics/`
+- Plots under `outputs/plots/`
 - Final evaluation report and model comparison table
 
 ## Acceptance checks

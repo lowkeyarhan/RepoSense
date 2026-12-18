@@ -2,7 +2,7 @@
 
 ## 1. Purpose of This Folder
 
-The folder `issue-report-classification/` contains the official NLBSE'23 Issue Report Classification repository.
+The folder `references/issue-report-classification/` contains the official NLBSE'23 Issue Report Classification repository.
 
 It is included inside RepoSense as a **reference repository**.
 
@@ -126,14 +126,14 @@ Our actual experiments, preprocessing, training and evaluation must happen insid
 
 ## 5. Where Our Own Code Must Go
 
-All new RepoSense implementation must remain outside `issue-report-classification/`.
+All new RepoSense implementation must remain outside `references/issue-report-classification/`.
 
 Use this project structure:
 
 ```text
 RepoSense/
 │
-├── issue-report-classification/   # Official reference repository
+├── references/issue-report-classification/   # Official reference repository
 │
 ├── data/
 │   ├── raw/                       # Original CSV files
@@ -164,7 +164,7 @@ Do not move our own implementation into the reference repository.
 
 Whenever working on RepoSense:
 
-1. Treat `issue-report-classification/` as an upstream reference repository.
+1. Treat `references/issue-report-classification/` as an upstream reference repository.
 2. Inspect its notebooks when relevant to the current task.
 3. Use its implementations to understand established baseline approaches.
 4. Do not modify its original notebooks or source files unless explicitly instructed.

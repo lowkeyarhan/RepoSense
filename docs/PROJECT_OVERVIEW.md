@@ -64,7 +64,7 @@ Target machine: MacBook Pro M2 Pro, 16 GB unified memory.
 
 ```text
 RepoSense/
-├── issue-report-classification/   # official reference repository
+├── references/issue-report-classification/   # official reference repository
 ├── data/
 │   ├── raw/                       # downloaded, unchanged CSVs
 │   └── processed/                 # cleaned/split data or manifests

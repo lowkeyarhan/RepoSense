@@ -90,8 +90,8 @@ For very large files, Parquet or Hugging Face Datasets may be more efficient tha
 
 Implement reusable logic in:
 
-- `src/preprocessing.py`
-- `src/data_loader.py`
+- `reposense/data/preprocessing.py`
+- `reposense/data/data_loader.py`
 
 Notebooks should call these functions rather than contain a separate, diverging implementation.
 

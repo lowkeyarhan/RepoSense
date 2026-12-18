@@ -58,7 +58,7 @@ Manually inspect a small, representative sample from each class. Avoid printing 
 
 ### 5. Create visualisations
 
-Save useful plots under `results/plots/`:
+Save useful plots under `outputs/plots/`:
 
 - Class distribution
 - Text-length distribution
@@ -66,7 +66,7 @@ Save useful plots under `results/plots/`:
 
 ### 6. Write findings
 
-Create `results/dataset_profile.md` or an equivalent report containing:
+Create `outputs/dataset_profile.md` or an equivalent report containing:
 
 - Dataset sizes
 - Schema
@@ -83,8 +83,8 @@ The dataset is large. Do not load both full CSVs into memory without checking fi
 
 - `notebooks/01_dataset_exploration.ipynb`
 - Reusable profiling code if useful
-- `results/dataset_profile.md`
-- Plots in `results/plots/`
+- `outputs/dataset_profile.md`
+- Plots in `outputs/plots/`
 
 ## Acceptance checks
 

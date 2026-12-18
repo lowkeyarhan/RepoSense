@@ -59,7 +59,7 @@ Refine category definitions using the dataset's documented label semantics. Do n
 
 ## Compute notes
 
-Run sequentially and monitor memory on the M2 Pro (16GB). Ollama serves both models locally with Metal GPU acceleration (keep one model loaded at a time; cap context/body length as in `src/llm_config.py`). No network/API key needed for local providers and no issue data leaves the machine. Use the exact same fixed validation sample, system prompt, and unified JSONL response schema for both local models, and score them against the classical same-sample predictions from Step 04 artifacts. Providers remain configurable per model in `.env` (`ollama` | `transformers` | `nim`), so either model can be switched back to a hosted endpoint by changing its provider + model id + key.
+Run sequentially and monitor memory on the M2 Pro (16GB). Ollama serves both models locally with Metal GPU acceleration (keep one model loaded at a time; cap context/body length as in `reposense/config.py`). No network/API key needed for local providers and no issue data leaves the machine. Use the exact same fixed validation sample, system prompt, and unified JSONL response schema for both local models, and score them against the classical same-sample predictions from Step 04 artifacts. Providers remain configurable per model in `.env` (`ollama` | `transformers` | `nim`), so either model can be switched back to a hosted endpoint by changing its provider + model id + key.
 
 ## Metrics
 
@@ -70,7 +70,7 @@ Report Macro-F1, per-class precision/recall/F1, accuracy, weighted-F1, invalid-o
 - Prompt template/config
 - `notebooks/` experiment notebook or script
 - Reusable inference/evaluation code
-- Saved raw outputs and parsed predictions under `results/predictions/`
+- Saved raw outputs and parsed predictions under `outputs/predictions/`
 - Metrics and experiment notes
 
 ## Acceptance checks

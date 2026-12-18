@@ -6,7 +6,7 @@ Set up a reproducible Python environment, clone the official NLBSE'23 reference 
 
 ## Read first
 
-- `00_PROJECT_OVERVIEW.md`
+- `docs/PROJECT_OVERVIEW.md`
 - Inspect the current repository and preserve existing work.
 
 ## Target environment

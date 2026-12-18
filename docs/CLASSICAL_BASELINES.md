@@ -64,7 +64,7 @@ Classical sparse models can still consume substantial memory on a large corpus. 
 ## Deliverables
 
 - `notebooks/03_baseline_experiments.ipynb`
-- Reusable training script `src/train_baselines.py`
+- Reusable training script `reposense/models/classical.py`
 - Saved baseline model artifacts
 - Metrics JSON/CSV and confusion-matrix plots
 - Short comparison table
