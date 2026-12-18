@@ -39,6 +39,15 @@ The official repository contains notebooks describing dataset construction and F
 - The proposal's target is Macro-F1 >= 0.70. Treat this as a project target, not a guaranteed outcome.
 - The official competition README reports Micro-F1 for its baselines; those numbers are not directly comparable to our Macro-F1 results.
 
+### Prompted baselines (Step 05)
+Prompted LLMs run **locally** on the target machine (decided 2026-12-18):
+Qwen2.5-7B-Instruct via Ollama (GGUF Q4_K_M) + FLAN-T5-Small via Transformers.
+Cloud/NIM hosted models were evaluated and rejected (Gemma function-not-provisioned
+for the API key; Laguna-XS-2.1 33B/20GB and MiniMax-M3.1-Flash 428B exceed 16GB local
+memory; Qwen4 reasoning model showed empty outputs and 429 throttling).
+LLM results are measured on a fixed validation sample and compared only against
+classical models scored on those identical sample ids (see Step 05 handoff).
+
 ## Hardware and environment
 
 Target machine: MacBook Pro M2 Pro, 16 GB unified memory.

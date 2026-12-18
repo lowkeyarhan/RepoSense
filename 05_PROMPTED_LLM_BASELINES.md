@@ -4,12 +4,18 @@
 
 Evaluate prompted instruction-following models as comparison baselines. These are not fine-tuned on the RepoSense dataset.
 
-## Models from the project proposal
+## Models (final decision, 2026-12-18: local inference)
 
-- Qwen2.5-3B-Instruct
-- FLAN-T5-Small
+Run locally on the target MacBook Pro M2 Pro (16GB unified memory). No external API:
 
-Confirm model availability, licensing, runtime compatibility, and exact model identifiers before implementation. Do not silently replace proposal models; document any substitution and its reason.
+- Primary: Qwen2.5-7B-Instruct, GGUF Q4_K_M via Ollama (`qwen2.5:7b-instruct-q4_K_M`, ~4.5GB, Metal GPU)
+- Secondary: FLAN-T5-Small via Hugging Face Transformers (local, MPS/CPU)
+
+Proposal originally listed Qwen2.5-3B-Instruct + FLAN-T5-Small. The 7B Qwen is a documented size bump (fits 16GB with headroom, stronger single-label instruction following); `qwen2.5:3b-instruct-q4_K_M` (~2GB) is the recorded exact-proposal fallback.
+
+Cloud/NIM alternatives evaluated and rejected with evidence (2026-12-16): Gemma NIM ids return 404 "function not found for account" for this API key; Laguna-XS-2.1 is 33B total/20GB Q4 (maker recommends 36GB RAM) — exceeds 16GB; MiniMax-M3.1-Flash is 428B total (~252GB weights) — cloud/datacenter only; Qwen4-35B-A3B is a reasoning model (empty content observed, latency drift, per-function 429 throttling under sustained calls).
+
+Confirm model availability, licensing, runtime compatibility, and exact model identifiers/tags before implementation. Do not silently replace these models; document any substitution and its reason.
 
 ## Important distinction
 
@@ -53,7 +59,7 @@ Refine category definitions using the dataset's documented label semantics. Do n
 
 ## Compute notes
 
-Qwen2.5-3B-Instruct may be run locally using an appropriate quantized Ollama model if supported. Confirm the actual model tag and quantization. FLAN-T5-Small may be run through Transformers. Run sequentially and monitor memory.
+Run sequentially and monitor memory on the M2 Pro (16GB). Ollama serves Qwen with Metal GPU acceleration (keep the model loaded between calls; cap context/body length as in `src/llm_config.py`). FLAN-T5-Small runs via Transformers on MPS/CPU. No network/API key needed and no issue data leaves the machine. Use the exact same fixed validation sample, system prompt, and unified JSONL response schema for both local models, and score them against the classical same-sample predictions from Step 04 artifacts.
 
 ## Metrics
 
