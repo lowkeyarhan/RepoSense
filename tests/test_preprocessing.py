@@ -1,4 +1,4 @@
-"""Unit tests for src/preprocessing.py — run: .venv/bin/python -m unittest discover -s tests -v"""
+"""Unit tests for reposense/data/preprocessing.py — run: .venv/bin/python -m unittest discover -s tests -v"""
 import json
 import sys
 import tempfile
@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from preprocessing import LABEL_MAPPING, build_processed, build_text, clean_chunk, clean_field  # noqa: E402
+from reposense.data.preprocessing import LABEL_MAPPING, build_processed, build_text, clean_chunk, clean_field  # noqa: E402
 
 TRAIN_ROWS = [
     # id, labels, title, body, author_association

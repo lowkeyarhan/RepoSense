@@ -5,12 +5,12 @@ Apples-to-apples rule: every model is scored on the identical sample ids
 full-validation results from Step 04 are NOT used here. LLM invalid parses
 count as errors (pred=-1); classical models always emit a label.
 
-Prereq: prediction JSONL files from `python src/llm_baselines.py` exist.
-Run:  python src/score_comparison.py
-Outputs: results/predictions/classical_<model>_*.jsonl (one per classical model,
+Prereq: prediction JSONL files from `PYTHONPATH=src python -m reposense.models.llm_baselines` exist.
+Run:  PYTHONPATH=src python -m reposense.evaluation.comparison
+Outputs: outputs/predictions/classical_<model>_*.jsonl (one per classical model,
 same RESPONSE_FIELDS schema as the LLM JSONL files),
-results/predictions/classical_and_llm_on_sample.csv,
-results/metrics/step05_comparison.{json,csv,md}, results/plots/confusion_sample_*.png
+outputs/predictions/classical_and_llm_on_sample.csv,
+outputs/metrics/step05_comparison.{json,csv,md}, outputs/plots/confusion_sample_*.png
 """
 import hashlib
 import json
@@ -22,12 +22,12 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from llm_baselines import RESPONSE_FIELDS, select_sample, slugify_model
-from llm_config import LLMConfig
-from preprocessing import LABEL_MAPPING
-from train_baselines import metrics_dict, save_confusion
+from reposense.models.llm_baselines import RESPONSE_FIELDS, select_sample, slugify_model
+from reposense.config import LLMConfig
+from reposense.data.preprocessing import LABEL_MAPPING
+from reposense.evaluation.metrics import metrics_dict, save_confusion
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent.parent
 LABEL_NAMES = [k for k in sorted(LABEL_MAPPING, key=LABEL_MAPPING.get)]
 CLASSICAL_MODELS = {
     "dummy": "dummy_baseline.joblib",
@@ -54,7 +54,7 @@ def score_predictions(y_true, preds_by_model: dict[str, list]) -> dict:
     return out
 
 
-def classical_predictions(sample: pd.DataFrame, models_dir: Path = ROOT / "models") -> tuple[dict[str, list[int]], dict[str, float]]:
+def classical_predictions(sample: pd.DataFrame, models_dir: Path = ROOT / "artifacts" / "models" / "classical") -> tuple[dict[str, list[int]], dict[str, float]]:
     """Predictions + total predict time (s) per classical model on the sample."""
     preds, times = {}, {}
     for name, fname in CLASSICAL_MODELS.items():
@@ -65,14 +65,14 @@ def classical_predictions(sample: pd.DataFrame, models_dir: Path = ROOT / "model
     return preds, times
 
 
-def llm_predictions(sample: pd.DataFrame, cfg: LLMConfig, predictions_dir: Path = ROOT / "results/predictions") -> dict[str, list]:
+def llm_predictions(sample: pd.DataFrame, cfg: LLMConfig, predictions_dir: Path = ROOT / "outputs/predictions") -> dict[str, list]:
     """Parsed labels from LLM JSONL files, aligned to sample order. Asserts schema + completeness."""
     preds = {}
     sample_ids = [int(i) for i in sample["id"]]
     for model in cfg.models:
         path = predictions_dir / f"llm_{slugify_model(model)}_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl"
         if not path.exists():
-            raise FileNotFoundError(f"{path} missing — run: python src/llm_baselines.py")
+            raise FileNotFoundError(f"{path} missing — run: PYTHONPATH=src python -m reposense.models.llm_baselines")
         by_id = {}
         for line in path.read_text(encoding="utf-8").splitlines():
             if not line.strip():
@@ -123,7 +123,7 @@ def main() -> None:
         cfg.validate(require_key=False)
         sample = select_sample(cfg.sample_per_class, cfg.sample_seed)
         cpreds, ctimes = classical_predictions(sample)
-        for path in write_classical_jsonl(sample, cpreds, ctimes, cfg, ROOT / "results/predictions"):
+        for path in write_classical_jsonl(sample, cpreds, ctimes, cfg, ROOT / "outputs/predictions"):
             print(f"{path.name}: {sum(1 for _ in path.open(encoding='utf-8'))} records")
         return
     cfg.validate()
@@ -138,9 +138,9 @@ def main() -> None:
     scores = score_predictions(y_true, preds)
     invalid_by_model = {m: s["invalid_count"] for m, s in scores.items()}
 
-    pred_dir = ROOT / "results/predictions"
-    metrics_dir = ROOT / "results/metrics"
-    plots_dir = ROOT / "results/plots"
+    pred_dir = ROOT / "outputs/predictions"
+    metrics_dir = ROOT / "outputs/metrics"
+    plots_dir = ROOT / "outputs/plots"
     for d in (pred_dir, metrics_dir, plots_dir):
         d.mkdir(parents=True, exist_ok=True)
 
@@ -181,7 +181,7 @@ def main() -> None:
           "| model | Macro-F1 | Weighted-F1 | Accuracy | Invalid |", "|---|---|---|---|---|"]
     for r in rows:
         md.append(f"| {r['model']} | {r['macro_f1']:.4f} | {r['weighted_f1']:.4f} | {r['accuracy']:.4f} | {r['invalid']}/{r['n']} |")
-    md += ["", "Per-class precision/recall/F1 and confusion matrices: step05_comparison.json / results/plots/confusion_sample_*.png.", ""]
+    md += ["", "Per-class precision/recall/F1 and confusion matrices: step05_comparison.json / outputs/plots/confusion_sample_*.png.", ""]
     (metrics_dir / "step05_comparison.md").write_text("\n".join(md), encoding="utf-8")
     for r in rows:
         print(f"{r['model']:35s} macroF1={r['macro_f1']:.4f} acc={r['accuracy']:.4f} invalid={r['invalid']}")

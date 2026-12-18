@@ -1,8 +1,8 @@
 """LLM baseline generation harness (Step 05) — predictions only, no scoring.
 
-Runs prompted models from .env (src/llm_config.py) over a fixed balanced
+Runs prompted models from .env (reposense/config.py) over a fixed balanced
 validation sample and writes one JSONL file per model under
-results/predictions/. Every record, for every model, uses the exact same
+outputs/predictions/. Every record, for every model, uses the exact same
 schema (RESPONSE_FIELDS, modeled on the earlier llm_qwen_qwen4...jsonl format):
 
     id, model, true_label, true_label_id, raw_output,
@@ -12,8 +12,8 @@ Scoring/metrics are deliberately NOT computed here (removed by design);
 downstream steps can score the JSONL files if needed.
 
 Usage:
-    python src/llm_baselines.py --smoke   # 1 example/class/model, print raw outputs
-    python src/llm_baselines.py           # generate predictions for both models (resumable)
+    PYTHONPATH=src python -m reposense.models.llm_baselines --smoke   # 1 example/class/model, print raw outputs
+    PYTHONPATH=src python -m reposense.models.llm_baselines           # generate predictions for both models (resumable)
 """
 import argparse
 import json
@@ -29,11 +29,11 @@ import pandas as pd
 import pyarrow.parquet as pq
 import requests
 
-from data_loader import PROCESSED, SPLIT_FILES
-from llm_config import LLMConfig
-from preprocessing import LABEL_MAPPING
+from reposense.data.data_loader import PROCESSED, SPLIT_FILES
+from reposense.config import LLMConfig
+from reposense.data.preprocessing import LABEL_MAPPING
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent.parent
 PROMPT_VERSION = "v2-user-system-prompt"
 MAX_TOKENS_FLOOR = 1024  # user-requested higher output-token budget (reasoning models)
 
@@ -364,7 +364,7 @@ def smoke_test(cfg: LLMConfig, client: NIMClient | None = None) -> list[dict]:
 def generate_predictions(cfg: LLMConfig, client: NIMClient | None = None, only: str | None = None) -> dict:
     """Generate prediction JSONL for the configured models (or only A/B) on the same fixed sample."""
     cfg.validate()
-    predictions_dir = ROOT / "results/predictions"
+    predictions_dir = ROOT / "outputs/predictions"
     predictions_dir.mkdir(parents=True, exist_ok=True)
     sample = select_sample(cfg.sample_per_class, cfg.sample_seed)
     sample_path = predictions_dir / f"llm_sample_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.json"
@@ -384,7 +384,7 @@ def generate_predictions(cfg: LLMConfig, client: NIMClient | None = None, only: 
         records = evaluate_model(model, sample, cl, cfg, predictions_dir)
         files[model] = {"jsonl": f"llm_{slugify_model(model)}_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl",
                         "n": len(records)}
-        print(f"{model}: {len(records)} records -> results/predictions/{files[model]['jsonl']}")
+        print(f"{model}: {len(records)} records -> outputs/predictions/{files[model]['jsonl']}")
     return {"models": [m for m, _ in pairs], "providers": [p for _, p in pairs], "prompt_version": PROMPT_VERSION,
             "response_fields": list(RESPONSE_FIELDS),
             "sample": {"split": "validation", "per_class": cfg.sample_per_class,

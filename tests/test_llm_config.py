@@ -1,4 +1,4 @@
-"""Unit tests for src/llm_config.py — run: .venv/bin/python -m unittest tests.test_llm_config -v"""
+"""Unit tests for reposense/config.py — run: .venv/bin/python -m unittest tests.test_llm_config -v"""
 import os
 import sys
 import tempfile
@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from llm_config import LLMConfig, parse_env_file  # noqa: E402
+from reposense.config import LLMConfig, parse_env_file  # noqa: E402
 
 
 class TestParseEnvFile(unittest.TestCase):

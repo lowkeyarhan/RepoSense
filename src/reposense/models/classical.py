@@ -8,9 +8,9 @@ Protocol (leakage-safe):
     evaluated once on the FULL validation split.
  3. The official test split is never loaded here.
 
-Run:  python src/train_baselines.py
-Artifacts: models/*.joblib, results/metrics/baselines_*.json/csv,
-baseline_comparison.md, results/plots/confusion_*.png
+Run:  PYTHONPATH=src python -m reposense.models.classical
+Artifacts: models/*.joblib, outputs/metrics/baselines_*.json/csv,
+baseline_comparison.md, outputs/plots/confusion_*.png
 """
 import json
 import time
@@ -33,11 +33,13 @@ from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from data_loader import PROCESSED, SPLIT_FILES
-from preprocessing import LABEL_MAPPING
+from reposense.data.data_loader import PROCESSED, SPLIT_FILES
+from reposense.data.preprocessing import LABEL_MAPPING
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent.parent
 SEED = 42
+from reposense.evaluation.metrics import metrics_dict, save_confusion
+
 LABEL_ORDER = [LABEL_MAPPING[k] for k in sorted(LABEL_MAPPING, key=LABEL_MAPPING.get)]
 LABEL_NAMES = [k for k in sorted(LABEL_MAPPING, key=LABEL_MAPPING.get)]
 
@@ -97,40 +99,6 @@ def make_pipeline(cfg: dict) -> Pipeline:
     return Pipeline([("tfidf", tfidf), ("clf", clf)])
 
 
-def metrics_dict(y_true, y_pred) -> dict:
-    report = classification_report(y_true, y_pred, labels=LABEL_ORDER,
-                                   target_names=LABEL_NAMES, output_dict=True, zero_division=0)
-    per_class = {name: {k: round(float(report[name][k]), 4) for k in ("precision", "recall", "f1-score")}
-                 for name in LABEL_NAMES}
-    return {
-        "macro_f1": round(float(f1_score(y_true, y_pred, average="macro", zero_division=0)), 4),
-        "weighted_f1": round(float(f1_score(y_true, y_pred, average="weighted", zero_division=0)), 4),
-        "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),
-        "per_class": per_class,
-        "confusion_matrix": confusion_matrix(y_true, y_pred, labels=LABEL_ORDER).tolist(),
-    }
-
-
-def save_confusion(cm, title: str, path: Path) -> None:
-    fig, ax = plt.subplots(figsize=(5.5, 4.5))
-    im = ax.imshow(np.array(cm), cmap="Blues")
-    ax.set_xticks(range(4), LABEL_NAMES, rotation=30, ha="left")
-    ax.set_yticks(range(4), LABEL_NAMES)
-    ax.set_xlabel("predicted")
-    ax.set_ylabel("actual")
-    ax.set_title(title)
-    thresh = np.max(cm) / 2 if np.max(cm) else 0
-    for i in range(4):
-        for j in range(4):
-            ax.text(j, i, f"{cm[i][j]:,}", ha="center", va="center",
-                    color="white" if cm[i][j] > thresh else "black", fontsize=8)
-    fig.colorbar(im, ax=ax, shrink=0.8)
-    fig.tight_layout()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
-
-
 def _fit_predict(model, X_train, y_train, X_eval):
     t0 = time.perf_counter()
     model.fit(X_train, y_train)
@@ -155,14 +123,14 @@ def _config_row(cfg, train_n, eval_n, train_time, predict_time, metrics):
 
 def run_all(tuning_configs=TUNING_CONFIGS, final_train_size=FINAL_TRAIN_SIZE,
             val_subset_size=VAL_SUBSET_SIZE, final_max_features=FINAL_MAX_FEATURES) -> dict:
-    models_dir = ROOT / "models"
-    metrics_dir = ROOT / "results/metrics"
-    plots_dir = ROOT / "results/plots"
+    models_dir = ROOT / "artifacts" / "models" / "classical"
+    metrics_dir = ROOT / "outputs/metrics"
+    plots_dir = ROOT / "outputs/plots"
     for d in (models_dir, metrics_dir, plots_dir):
         d.mkdir(parents=True, exist_ok=True)
 
     # --- Tuning phase: 20k train sample -> 10k validation subset ---
-    from data_loader import load_split
+    from reposense.data.data_loader import load_split
     sample = load_split("sample", columns=["text", "label_id"])
     X_tr_tune, y_tr_tune = sample["text"].tolist(), sample["label_id"].to_numpy()
     X_va_sub, y_va_sub = load_texts("validation", n=val_subset_size)

@@ -1,11 +1,11 @@
 """Build a clean, readable LLM-vs-classical comparison report (Step 05).
 
-Reads prediction JSONLs in results/predictions/ and writes
-results/predictions/LLM_BASELINE_COMPARISON.md. Safe to run mid-generation:
+Reads prediction JSONLs in outputs/predictions/ and writes
+outputs/predictions/LLM_BASELINE_COMPARISON.md. Safe to run mid-generation:
 incomplete LLMs are scored only on their completed ids, with classical
 models re-scored on that exact aligned subset for a fair comparison.
 
-Run:  python src/make_comparison_report.py
+Run:  PYTHONPATH=src python -m reposense.evaluation.report
 """
 import glob
 import json
@@ -15,12 +15,12 @@ from pathlib import Path
 
 import numpy as np
 
-from llm_config import LLMConfig
-from llm_baselines import slugify_model
-from score_comparison import score_predictions, LABEL_NAMES
+from reposense.config import LLMConfig
+from reposense.models.llm_baselines import slugify_model
+from reposense.evaluation.comparison import score_predictions, LABEL_NAMES
 
-ROOT = Path(__file__).resolve().parent.parent
-PRED = ROOT / "results/predictions"
+ROOT = Path(__file__).resolve().parent.parent.parent.parent
+PRED = ROOT / "outputs/predictions"
 CLASSICAL = ["dummy", "tfidf_logreg", "tfidf_linearsvc"]
 
 
@@ -68,7 +68,7 @@ def main() -> None:
         aligned_preds[model] = preds(recs, aligned_ids)
     aligned_scores = score_predictions(ytrue(aligned_ids), aligned_preds) if aligned_ids else {}
     support = Counter(true_by_id[i] for i in aligned_ids)
-    step04 = json.loads((ROOT / "results/metrics/baselines_final.json").read_text())
+    step04 = json.loads((ROOT / "outputs/metrics/baselines_final.json").read_text())
 
     leader = max(aligned_scores, key=lambda m: aligned_scores[m]["macro_f1"]) if aligned_scores else "—"
     mimo = next((m for m in llms if "mimo" in m.lower()), None)
@@ -125,8 +125,8 @@ def main() -> None:
     L += ["", "## Files & reproducibility", "",
           "- Classical predictions (400 each): `classical_dummy_100perclass_seed42.jsonl`, `classical_tfidf_logreg_…`, `classical_tfidf_linearsvc_…`",
           "- LLM predictions: one `llm_<model>_100perclass_seed42.jsonl` per model, unified 10-field schema, no reasoning field.",
-          "- Regenerate this report anytime: `python src/make_comparison_report.py`",
-          "- Generate LLM predictions: `python src/llm_baselines.py --only A|B` (checkpointed/resumable per model).",
+          "- Regenerate this report anytime: `PYTHONPATH=src python -m reposense.evaluation.report`",
+          "- Generate LLM predictions: `PYTHONPATH=src python -m reposense.models.llm_baselines --only A|B` (checkpointed/resumable per model).",
           "- Invalid LLM parses count as errors (never silently dropped). Models are zero-shot prompted, not fine-tuned.",
           ""]
     out = PRED / "LLM_BASELINE_COMPARISON.md"

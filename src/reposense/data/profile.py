@@ -1,8 +1,8 @@
 """Dataset profiler for RepoSense raw NLBSE'23 CSVs (Step 02).
 
 Streams both CSVs in chunks; never loads a full file into memory.
-Run directly to regenerate results/dataset_profile.md and results/plots/*.png:
-    python src/profile_data.py
+Run directly to regenerate outputs/dataset_profile.md and outputs/plots/*.png:
+    PYTHONPATH=src python -m reposense.data.profile
 """
 import hashlib
 import json
@@ -209,7 +209,7 @@ def write_profile_md(train: dict, test: dict, overlap: int, path: str | Path) ->
 
     md = f"""# RepoSense Dataset Profile (Step 02)
 
-Computed by `src/profile_data.py` streaming both raw CSVs in chunks
+Computed by `reposense/data/profile.py` streaming both raw CSVs in chunks
 (no full file loaded into memory). Test-split numbers below are descriptive
 only — no training/cleaning decisions were derived from test data.
 
@@ -262,8 +262,8 @@ over 50,000 chars: train {train['body_over_50000_chars']:,}, test {test['body_ov
 Mean body chars by label (train): {json.dumps(train['mean_body_chars_by_label'])}.
 Author association (train): {json.dumps(train['author_counts'])}.
 
-Plots: `results/plots/class_distribution.png`, `results/plots/text_length.png`,
-`results/plots/missing_values.png`.
+Plots: `outputs/plots/class_distribution.png`, `outputs/plots/text_length.png`,
+`outputs/plots/missing_values.png`.
 
 ## Risks / decisions needed for cleaning (Step 03)
 
@@ -283,12 +283,12 @@ Plots: `results/plots/class_distribution.png`, `results/plots/text_length.png`,
 
 
 def main() -> None:
-    root = Path(__file__).resolve().parent.parent
+    root = Path(__file__).resolve().parent.parent.parent.parent
     train = profile_csv(str(root / "data/raw/nlbse23-issue-classification-train.csv"))
     test = profile_csv(str(root / "data/raw/nlbse23-issue-classification-test.csv"))
     overlap = id_overlap(train, test)
-    plots = make_plots(train, test, root / "results/plots")
-    write_profile_md(train, test, overlap, root / "results/dataset_profile.md")
+    plots = make_plots(train, test, root / "outputs/plots")
+    write_profile_md(train, test, overlap, root / "outputs/dataset_profile.md")
     for s in (train, test):
         for k in [k for k in s if k.startswith("_")]:
             del s[k]

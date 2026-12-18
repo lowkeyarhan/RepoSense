@@ -1,9 +1,9 @@
-"""Loading processed artifacts (Step 03+). Parquet files from src/preprocessing.py."""
+"""Loading processed artifacts (Step 03+). Parquet files from reposense/data/preprocessing.py."""
 from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent.parent
 PROCESSED = ROOT / "data/processed"
 SPLIT_FILES = {
     "train": "train_clean.parquet",
@@ -18,7 +18,7 @@ def load_split(name: str, columns: list[str] | None = None) -> pd.DataFrame:
         raise ValueError(f"unknown split {name!r}; choices: {sorted(SPLIT_FILES)}")
     path = PROCESSED / SPLIT_FILES[name]
     if not path.exists():
-        raise FileNotFoundError(f"{path} missing — run: python src/preprocessing.py")
+        raise FileNotFoundError(f"{path} missing — run: PYTHONPATH=src python -m reposense.data.preprocessing")
     return pd.read_parquet(path, columns=columns)
 
 

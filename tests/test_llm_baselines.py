@@ -1,4 +1,4 @@
-"""Unit tests for src/llm_baselines.py (no network) — run: .venv/bin/python -m unittest tests.test_llm_baselines -v"""
+"""Unit tests for reposense/models/llm_baselines.py (no network) — run: .venv/bin/python -m unittest tests.test_llm_baselines -v"""
 import json
 import sys
 import tempfile
@@ -8,11 +8,11 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from llm_baselines import (  # noqa: E402
+from reposense.models.llm_baselines import (  # noqa: E402
     RESPONSE_FIELDS, NIMClient, RateLimiter, build_prompt,
     client_for_model, evaluate_model, parse_label,
 )
-from llm_config import LLMConfig  # noqa: E402
+from reposense.config import LLMConfig  # noqa: E402
 
 
 class TestPromptAndParse(unittest.TestCase):

@@ -1,10 +1,10 @@
-"""Unit tests for src/score_comparison.py — run: .venv/bin/python -m unittest tests.test_score_comparison -v"""
+"""Unit tests for reposense/evaluation/comparison.py — run: .venv/bin/python -m unittest tests.test_score_comparison -v"""
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from score_comparison import score_predictions  # noqa: E402
+from reposense.evaluation.comparison import score_predictions  # noqa: E402
 
 
 class TestScorePredictions(unittest.TestCase):
