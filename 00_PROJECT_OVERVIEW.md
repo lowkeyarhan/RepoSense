@@ -1,6 +1,7 @@
 # RepoSense: Project Overview and Master Handoff
 
 ## Purpose
+
 RepoSense is an AI-powered GitHub Issue Triage Assistant. Given an issue title and description, it predicts one of four categories:
 
 1. Bug
@@ -11,6 +12,7 @@ RepoSense is an AI-powered GitHub Issue Triage Assistant. Given an issue title a
 The primary model is **DistilBERT fine-tuned for four-class classification**. The project also compares it with simpler and prompted baselines.
 
 ## Dataset
+
 Use the NLBSE'23 issue report classification dataset.
 
 - Training archive: `https://tickettagger.blob.core.windows.net/datasets/nlbse23-issue-classification-train.csv.tar.gz`
@@ -28,6 +30,7 @@ The official repository contains notebooks describing dataset construction and F
 **Important:** The official `1-Dataset.ipynb` notebook reconstructs the dataset using BigQuery. Do not run it to obtain the CSVs; download the already-extracted dataset archives from the links above instead.
 
 ## Evaluation principles
+
 - Primary metric: **Macro-F1**, because the classes are imbalanced.
 - Also report per-class precision, recall and F1, accuracy, weighted-F1, and a confusion matrix.
 - Keep the official test set separate and untouched until final evaluation.
@@ -37,6 +40,7 @@ The official repository contains notebooks describing dataset construction and F
 - The official competition README reports Micro-F1 for its baselines; those numbers are not directly comparable to our Macro-F1 results.
 
 ## Hardware and environment
+
 Target machine: MacBook Pro M2 Pro, 16 GB unified memory.
 
 - Use Python 3.11 in a virtual environment.
@@ -48,6 +52,7 @@ Target machine: MacBook Pro M2 Pro, 16 GB unified memory.
 - If an operation is unsupported on MPS, use a documented CPU fallback.
 
 ## Expected repository layout
+
 ```text
 RepoSense/
 ├── issue-report-classification/   # official reference repository
@@ -67,6 +72,7 @@ RepoSense/
 ```
 
 ## Ground rules for every coding agent
+
 Whether using GPT-6 or OpenCode:
 
 1. Read this file and the specific task handoff before changing code.
@@ -81,6 +87,7 @@ Whether using GPT-6 or OpenCode:
 10. Update the project README and experiment notes when behavior changes.
 
 ## Suggested order
+
 1. Environment and data acquisition
 2. Dataset exploration
 3. Cleaning and split preparation
@@ -92,4 +99,5 @@ Whether using GPT-6 or OpenCode:
 9. Documentation and reproducibility
 
 ## Definition of done
+
 The project is complete when a user can enter a GitHub issue title and description, receive one of the four categories, and the team can reproduce the reported evaluation results from documented commands and saved configurations.

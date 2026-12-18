@@ -18,21 +18,21 @@ only — no training/cleaning decisions were derived from test data.
 
 Train:
 
-| label | rows | % |
-|---|---|---|
-| bug | 670951 | 52.59 |
-| feature | 472216 | 37.01 |
-| question | 76048 | 5.96 |
-| documentation | 56666 | 4.44 |
+| label         | rows   | %     |
+| ------------- | ------ | ----- |
+| bug           | 670951 | 52.59 |
+| feature       | 472216 | 37.01 |
+| question      | 76048  | 5.96  |
+| documentation | 56666  | 4.44  |
 
 Test:
 
-| label | rows | % |
-|---|---|---|
-| bug | 74781 | 52.54 |
-| feature | 52797 | 37.1 |
-| question | 8490 | 5.97 |
-| documentation | 6252 | 4.39 |
+| label         | rows  | %     |
+| ------------- | ----- | ----- |
+| bug           | 74781 | 52.54 |
+| feature       | 52797 | 37.1  |
+| question      | 8490  | 5.97  |
+| documentation | 6252  | 4.39  |
 
 Doc reference (handoff): bug 670,951 / feature 472,216 / question 76,048 /
 documentation 56,666 in train. **Computed train counts match the reference
@@ -40,13 +40,13 @@ exactly** (lowercase label spellings as in the tables above).
 
 ## Missing values (blank or whitespace-only)
 
-| column | train missing | test missing |
-|---|---|---|
-| id | 0 | 0 |
-| labels | 0 | 0 |
-| title | 1 | 0 |
-| body | 4686 | 465 |
-| author_association | 0 | 0 |
+| column             | train missing | test missing |
+| ------------------ | ------------- | ------------ |
+| id                 | 0             | 0            |
+| labels             | 0             | 0            |
+| title              | 1             | 0            |
+| body               | 4686          | 465          |
+| author_association | 0             | 0            |
 
 ## Duplicates and identifiers
 
@@ -65,13 +65,13 @@ Bodies over 10,000 chars: train 17,204, test 1,889;
 over 50,000 chars: train 1,515, test 182.
 
 | stat | body_chars |
-|---|---|
-| mean | 1208.3 |
-| p50 | 490 |
-| p90 | 2272 |
-| p95 | 3835 |
-| p99 | 12359 |
-| max | 259159 |
+| ---- | ---------- |
+| mean | 1208.3     |
+| p50  | 490        |
+| p90  | 2272       |
+| p95  | 3835       |
+| p99  | 12359      |
+| max  | 259159     |
 
 Mean body chars by label (train): {"bug": 1692.3, "documentation": 606.4, "feature": 571.6, "question": 1340.9}.
 Author association (train): {"NONE": 539679, "CONTRIBUTOR": 238469, "OWNER": 204397, "MEMBER": 165619, "COLLABORATOR": 127563, "MANNEQUIN": 154}.
@@ -82,7 +82,7 @@ Plots: `results/plots/class_distribution.png`, `results/plots/text_length.png`,
 ## Risks / decisions needed for cleaning (Step 03)
 
 - Severe class imbalance (see tables) -> macro-F1 is the primary metric; consider
-  class weighting / resampling on the *training* split only.
+  class weighting / resampling on the _training_ split only.
 - Very long bodies (p99/max above) -> cap token length for DistilBERT (512 tokens
   will truncate most long bodies; decide title+body truncation strategy in Step 06).
 - Empty/whitespace titles or bodies (see missing table) -> drop or keep-with-placeholder

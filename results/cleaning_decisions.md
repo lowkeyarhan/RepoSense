@@ -36,7 +36,7 @@ rows with only one empty are kept. Impact quantified below.
 - Test: **no** dedup/removal beyond both-empty drop, so final evaluation
   remains on the official test split as supplied. The 541 duplicate test ids
   found in Step 02 therefore remain and must be noted in Step 07.
-- Test ids are used only to *exclude* overlapping train rows — no
+- Test ids are used only to _exclude_ overlapping train rows — no
   preprocessing rule, threshold or hyperparameter is fit on test data.
 
 ## Split (train source only)
@@ -47,6 +47,7 @@ stratified by label. Official test is never used for validation/tuning.
 ## Row accounting
 
 Train raw rows: 1,275,881
+
 - dropped both-empty: 0
 - dropped duplicate id: 31,326
 - dropped id in test split: 8,555
@@ -58,6 +59,7 @@ Train raw rows: 1,275,881
 - label_id counts (validation): {0: 64285, 1: 44042, 2: 7413, 3: 5408}
 
 Test raw rows: 142,320
+
 - dropped both-empty: 0
 - kept (test_clean): 142,320
 

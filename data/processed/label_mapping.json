@@ -5,10 +5,5 @@
     "question": 2,
     "documentation": 3
   },
-  "class_names": [
-    "Bug",
-    "Feature / Enhancement",
-    "Question",
-    "Documentation"
-  ]
+  "class_names": ["Bug", "Feature / Enhancement", "Question", "Documentation"]
 }

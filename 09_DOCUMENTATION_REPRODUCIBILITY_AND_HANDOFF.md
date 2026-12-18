@@ -1,12 +1,15 @@
 # Step 09: Documentation, Reproducibility, and Final Handoff
 
 ## Goal
+
 Make RepoSense understandable, demonstrable, and reproducible by a teammate, evaluator, or future developer.
 
 ## Tasks
 
 ### 1. Complete the root README
+
 Include:
+
 - Project overview and four categories
 - Dataset source and citation/attribution
 - Repository structure
@@ -20,7 +23,9 @@ Include:
 - Final metrics and limitations
 
 ### 2. Record experiment configurations
+
 For each run, record:
+
 - Run ID
 - Date
 - Model and model version
@@ -36,6 +41,7 @@ For each run, record:
 Store machine-readable configs and metrics where possible.
 
 ### 3. Check repository hygiene
+
 - Add `.venv/`, cache files, large temporary files, and local secrets to `.gitignore`.
 - Do not commit API keys, tokens, credentials, or private data.
 - Decide whether large datasets and model checkpoints should be excluded from Git and stored separately.
@@ -43,7 +49,9 @@ Store machine-readable configs and metrics where possible.
 - Make sure paths are relative to the project root or configured centrally.
 
 ### 4. Verify a clean run
+
 Follow the README from a fresh terminal:
+
 1. Create/activate environment.
 2. Install dependencies.
 3. Download data.
@@ -55,7 +63,9 @@ Follow the README from a fresh terminal:
 Document any manual steps or limitations.
 
 ### 5. Prepare academic reporting
+
 Report:
+
 - Problem statement
 - Dataset and class imbalance
 - Preprocessing choices
@@ -70,6 +80,7 @@ Report:
 Clearly distinguish measured results from targets or expectations.
 
 ## Deliverables
+
 - Complete root `README.md`
 - `.gitignore`
 - Experiment configurations and logs
@@ -77,4 +88,5 @@ Clearly distinguish measured results from targets or expectations.
 - Reproduction checklist
 
 ## Final acceptance checks
+
 A teammate who has not built the project can follow the README, understand the pipeline, reproduce the documented steps within the stated hardware limits, and run the application.
