@@ -38,7 +38,7 @@ class LLMConfig:
     # Per-model providers: "ollama" (local HTTP) | "transformers" (local in-process) | "nim" (hosted)
     provider_a: str = "ollama"
     provider_b: str = "ollama"
-    model_a: str = "mimo-v2.6:9b"
+    model_a: str = "mimo-v2.6:latest"
     model_b: str = "ornith-1.5:9b"
     ollama_base_url: str = "http://localhost:11434/v1"
     device: str = "mps"  # transformers device; clients fall back to cpu if unavailable

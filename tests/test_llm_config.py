@@ -73,7 +73,7 @@ class TestLLMConfig(unittest.TestCase):
     def test_repo_env_example_parses(self):
         root = Path(__file__).resolve().parent.parent
         cfg = LLMConfig.from_env(root / ".env.example")
-        self.assertEqual(cfg.models, ("mimo-v2.6:9b", "ornith-1.5:9b"))
+        self.assertEqual(cfg.models, ("mimo-v2.6:latest", "ornith-1.5:9b"))
         self.assertEqual(cfg.sample_per_class, 100)
         self.assertEqual(cfg.workers, 4)
         self.assertEqual(cfg.providers, ("ollama", "ollama"))

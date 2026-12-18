@@ -361,8 +361,8 @@ def smoke_test(cfg: LLMConfig, client: NIMClient | None = None) -> list[dict]:
     return out
 
 
-def generate_predictions(cfg: LLMConfig, client: NIMClient | None = None) -> dict:
-    """Generate prediction JSONL for both configured models on the same fixed sample."""
+def generate_predictions(cfg: LLMConfig, client: NIMClient | None = None, only: str | None = None) -> dict:
+    """Generate prediction JSONL for the configured models (or only A/B) on the same fixed sample."""
     cfg.validate()
     predictions_dir = ROOT / "results/predictions"
     predictions_dir.mkdir(parents=True, exist_ok=True)
@@ -373,14 +373,19 @@ def generate_predictions(cfg: LLMConfig, client: NIMClient | None = None) -> dic
          "ids": [int(i) for i in sample["id"]],
          "labels_by_id": {str(int(r.id)): r.label for r in sample.itertuples(index=False)}}, indent=2),
         encoding="utf-8")
+    pairs = list(zip(cfg.models, cfg.providers))
+    if only == "A":
+        pairs = pairs[:1]
+    elif only == "B":
+        pairs = pairs[1:]
     files = {}
-    for model, provider in zip(cfg.models, cfg.providers):
+    for model, provider in pairs:
         cl = client or client_for_model(cfg, model, provider)
         records = evaluate_model(model, sample, cl, cfg, predictions_dir)
         files[model] = {"jsonl": f"llm_{slugify_model(model)}_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl",
                         "n": len(records)}
         print(f"{model}: {len(records)} records -> results/predictions/{files[model]['jsonl']}")
-    return {"models": list(cfg.models), "providers": list(cfg.providers), "prompt_version": PROMPT_VERSION,
+    return {"models": [m for m, _ in pairs], "providers": [p for _, p in pairs], "prompt_version": PROMPT_VERSION,
             "response_fields": list(RESPONSE_FIELDS),
             "sample": {"split": "validation", "per_class": cfg.sample_per_class,
                        "seed": cfg.sample_seed, "n": len(sample)},
@@ -390,12 +395,13 @@ def generate_predictions(cfg: LLMConfig, client: NIMClient | None = None) -> dic
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--smoke", action="store_true", help="1 example/class/model, print raw outputs")
+    ap.add_argument("--only", choices=["A", "B"], default=None, help="generate only model A or B")
     args = ap.parse_args()
     cfg = LLMConfig.from_env()
     if args.smoke:
         smoke_test(cfg)
     else:
-        generate_predictions(cfg)
+        generate_predictions(cfg, only=args.only)
 
 
 if __name__ == "__main__":
