@@ -46,14 +46,29 @@ class TestLLMConfig(unittest.TestCase):
             self.assertEqual(cfg.api_key, "env-key")
             self.assertEqual(cfg.temperature, 0.7)
 
-    def test_missing_key_fails_validation(self):
+    def test_missing_key_fails_validation_only_for_hosted(self):
         with tempfile.TemporaryDirectory() as d:
-            p = self._write_env(Path(d), "NVIDIA_BASE_URL=https://example.test/v1\n")
+            p = self._write_env(Path(d), "LLM_PROVIDER_A=nim\nLLM_BASE_URL=https://example.test/v1\n")
             with patch.dict(os.environ, {}, clear=True):
                 cfg = LLMConfig.from_env(p)
             with self.assertRaises(ValueError):
                 cfg.validate()
             cfg.validate(require_key=False)  # ok without key when not required
+            # local-only providers need no key at all
+            local = LLMConfig(provider_a="ollama", provider_b="transformers")
+            local.validate()
+
+    def test_provider_routing_and_aliases(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self._write_env(Path(d), "NVIDIA_API_KEY=legacy-key\n")
+            with patch.dict(os.environ, {"LLM_PROVIDER_A": "nim"}, clear=True):
+                cfg = LLMConfig.from_env(p)
+            self.assertEqual(cfg.api_key, "legacy-key")  # NVIDIA_* alias still works
+            self.assertEqual(cfg.chat_url_for("nim"), "https://integrate.api.nvidia.com/v1/chat/completions")
+            self.assertEqual(cfg.chat_url_for("ollama"), "http://localhost:11434/v1/chat/completions")
+            self.assertIsNone(cfg.chat_url_for("transformers"))
+            with self.assertRaises(ValueError):
+                LLMConfig(provider_a="bogus").validate(require_key=False)
 
     def test_repo_env_example_parses(self):
         root = Path(__file__).resolve().parent.parent
@@ -61,6 +76,7 @@ class TestLLMConfig(unittest.TestCase):
         self.assertEqual(cfg.models, ("qwen2.5:7b-instruct-q4_K_M", "google/flan-t5-small"))
         self.assertEqual(cfg.sample_per_class, 100)
         self.assertEqual(cfg.workers, 4)
+        self.assertEqual(cfg.providers, ("ollama", "transformers"))
 
 
 if __name__ == "__main__":
