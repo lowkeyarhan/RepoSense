@@ -9,7 +9,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from llm_baselines import (  # noqa: E402
-    RESPONSE_FIELDS, NIMClient, RateLimiter, build_prompt, evaluate_model, parse_label,
+    RESPONSE_FIELDS, NIMClient, RateLimiter, build_prompt,
+    client_for_model, evaluate_model, parse_label,
 )
 from llm_config import LLMConfig  # noqa: E402
 
@@ -94,6 +95,17 @@ class TestClient(unittest.TestCase):
         self.assertEqual(sess.calls[0]["url"], "https://integrate.api.nvidia.com/v1/chat/completions")
         self.assertEqual(sess.calls[0]["headers"]["Authorization"], "Bearer nvapi-test")
         self.assertEqual(sess.calls[0]["json"]["model"], "qwen/qwen2.5-7b-instruct")
+
+    def test_client_for_model_routing(self):
+        cfg = _cfg()
+        ollama_client = client_for_model(cfg, "mimo-v2.6:9b", "ollama")
+        self.assertEqual(ollama_client.chat_url, "http://localhost:11434/v1/chat/completions")
+        self.assertEqual(ollama_client.api_key, "ollama")
+        nim_client = client_for_model(cfg, "some/hosted-model", "nim")
+        self.assertEqual(nim_client.chat_url, "https://integrate.api.nvidia.com/v1/chat/completions")
+        self.assertEqual(nim_client.api_key, "nvapi-test")
+        with self.assertRaises(ValueError):
+            client_for_model(cfg, "google/flan-t5-small", "transformers")
 
     def test_retry_on_429_then_success(self):
         sess = _FakeSession([_FakeResp(429, text="slow down"), _FakeResp(content="feature")])

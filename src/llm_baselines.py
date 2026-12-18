@@ -142,13 +142,16 @@ class RateLimiter:
 class NIMClient:
     """Minimal OpenAI-compatible NIM client: pacing + retry/backoff. Session injectable for tests."""
 
-    def __init__(self, cfg: LLMConfig, session=None, sleep=time.sleep, clock=time.monotonic, limiter=None):
+    def __init__(self, cfg: LLMConfig, session=None, sleep=time.sleep, clock=time.monotonic, limiter=None,
+                 chat_url: str | None = None, api_key: str | None = None):
         self.cfg = cfg
         self.session = session or requests.Session()
         self._sleep = sleep
         self._clock = clock
         self._last_start = None
         self._limiter = limiter
+        self.chat_url = chat_url or cfg.chat_url
+        self.api_key = cfg.api_key if api_key is None else api_key
 
     def _pace(self):
         if self._limiter is not None:
@@ -184,13 +187,13 @@ class NIMClient:
             "temperature": self.cfg.temperature, "top_p": self.cfg.top_p,
             "max_tokens": max_tokens or self.cfg.max_tokens, "stream": False,
         }
-        headers = {"Authorization": f"Bearer {self.cfg.api_key}", "Accept": "application/json"}
+        headers = {"Authorization": f"Bearer {self.api_key}", "Accept": "application/json"}
         last_error = None
         for attempt in range(self.cfg.max_retries + 1):
             self._pace()
             start = self._clock()
             try:
-                resp = self.session.post(self.cfg.chat_url, json=payload, headers=headers,
+                resp = self.session.post(self.chat_url, json=payload, headers=headers,
                                          timeout=self.cfg.timeout_s)
             except requests.RequestException as exc:  # network-level, retryable
                 last_error = f"{type(exc).__name__}: {exc}"
@@ -209,6 +212,18 @@ class NIMClient:
             if attempt < self.cfg.max_retries:
                 self._retry_sleep(resp, attempt)
         raise RuntimeError(f"NIM request failed after retries: {last_error}")
+
+
+def client_for_model(cfg: LLMConfig, model: str, provider: str, limiter=None) -> NIMClient:
+    """HTTP client routed to the model's provider endpoint (ollama local or nim hosted)."""
+    url = cfg.chat_url_for(provider)
+    if url is None:
+        raise ValueError(
+            f"provider {provider!r} is in-process (transformers); no HTTP endpoint. "
+            "Use provider 'ollama' or 'nim' for HTTP models."
+        )
+    key = cfg.api_key if provider.lower() == "nim" else "ollama"  # Ollama ignores auth
+    return NIMClient(cfg, limiter=limiter, chat_url=url, api_key=key)
 
 
 def slugify_model(model: str) -> str:
@@ -304,7 +319,7 @@ def evaluate_model(model: str, sample: pd.DataFrame, client: NIMClient,
                     return client  # injected stub/fake: shared as-is
                 cl = getattr(local, "client", None)
                 if cl is None:  # requests.Session is not thread-safe; one per worker thread
-                    cl = NIMClient(cfg, limiter=limiter)
+                    cl = NIMClient(cfg, limiter=limiter, chat_url=client.chat_url, api_key=client.api_key)
                     local.client = cl
                 return cl
 
@@ -332,13 +347,13 @@ def evaluate_model(model: str, sample: pd.DataFrame, client: NIMClient,
 def smoke_test(cfg: LLMConfig, client: NIMClient | None = None) -> list[dict]:
     """One example per class through each model; unified-schema records for inspection."""
     cfg.validate()
-    client = client or NIMClient(cfg)
     sample = select_sample(1, cfg.sample_seed)
     out = []
-    for model in cfg.models:
+    for model, provider in zip(cfg.models, cfg.providers):
+        cl = client or client_for_model(cfg, model, provider)
         for row in sample.itertuples(index=False):
             prompt = build_prompt(row.title, row.body, cfg.body_max_chars)
-            res = client.complete("", model, max_tokens=max(cfg.max_tokens, MAX_TOKENS_FLOOR), system=prompt)
+            res = cl.complete("", model, max_tokens=max(cfg.max_tokens, MAX_TOKENS_FLOOR), system=prompt)
             parsed, status = parse_label(res["raw_output"])
             rec = make_record(row.id, model, row.label, row.label_id, res, parsed, status)
             out.append(rec)
@@ -349,7 +364,6 @@ def smoke_test(cfg: LLMConfig, client: NIMClient | None = None) -> list[dict]:
 def generate_predictions(cfg: LLMConfig, client: NIMClient | None = None) -> dict:
     """Generate prediction JSONL for both configured models on the same fixed sample."""
     cfg.validate()
-    client = client or NIMClient(cfg)
     predictions_dir = ROOT / "results/predictions"
     predictions_dir.mkdir(parents=True, exist_ok=True)
     sample = select_sample(cfg.sample_per_class, cfg.sample_seed)
@@ -360,12 +374,13 @@ def generate_predictions(cfg: LLMConfig, client: NIMClient | None = None) -> dic
          "labels_by_id": {str(int(r.id)): r.label for r in sample.itertuples(index=False)}}, indent=2),
         encoding="utf-8")
     files = {}
-    for model in cfg.models:
-        records = evaluate_model(model, sample, client, cfg, predictions_dir)
+    for model, provider in zip(cfg.models, cfg.providers):
+        cl = client or client_for_model(cfg, model, provider)
+        records = evaluate_model(model, sample, cl, cfg, predictions_dir)
         files[model] = {"jsonl": f"llm_{slugify_model(model)}_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl",
                         "n": len(records)}
         print(f"{model}: {len(records)} records -> results/predictions/{files[model]['jsonl']}")
-    return {"models": list(cfg.models), "prompt_version": PROMPT_VERSION,
+    return {"models": list(cfg.models), "providers": list(cfg.providers), "prompt_version": PROMPT_VERSION,
             "response_fields": list(RESPONSE_FIELDS),
             "sample": {"split": "validation", "per_class": cfg.sample_per_class,
                        "seed": cfg.sample_seed, "n": len(sample)},
