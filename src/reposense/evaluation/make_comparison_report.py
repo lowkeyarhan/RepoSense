@@ -1,7 +1,7 @@
 """Build a clean, readable LLM-vs-classical comparison report (Step 05).
 
-Reads prediction JSONLs in outputs/predictions/ and writes
-outputs/predictions/LLM_BASELINE_COMPARISON.md. Safe to run mid-generation:
+Reads prediction JSONLs in outputs/predictions/json/ and writes
+outputs/LLM_BASELINE_COMPARISON.md. Safe to run mid-generation:
 incomplete LLMs are scored only on their completed ids, with classical
 models re-scored on that exact aligned subset for a fair comparison.
 
@@ -35,16 +35,16 @@ def load_map(path: Path) -> dict[int, dict]:
 
 def main() -> None:
     cfg = LLMConfig.from_env()
-    manifest = json.loads((PRED / f"llm_sample_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.json").read_text())
+    manifest = json.loads((PRED / "json" / f"llm_sample_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.json").read_text())
     sample_ids = [int(i) for i in manifest["ids"]]
     true_by_id = {int(k): v for k, v in manifest["labels_by_id"].items()}
     label_to_id = {n: i for i, n in enumerate(LABEL_NAMES)}
 
-    classical = {n: load_map(PRED / f"classical_{n}_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl")
+    classical = {n: load_map(PRED / "json" / f"classical_{n}_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl")
                  for n in CLASSICAL}
 
     llms: dict[str, dict[int, dict]] = {}
-    for path in sorted(PRED.glob(f"llm_*_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl")):
+    for path in sorted((PRED / "json").glob(f"llm_*_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl")):
         recs = load_map(path)
         if recs:
             model = next(iter(recs.values()))["model"]
@@ -129,7 +129,7 @@ def main() -> None:
           "- Generate LLM predictions: `PYTHONPATH=src python -m reposense.models.llm_baselines --only A|B` (checkpointed/resumable per model).",
           "- Invalid LLM parses count as errors (never silently dropped). Models are zero-shot prompted, not fine-tuned.",
           ""]
-    out = PRED / "LLM_BASELINE_COMPARISON.md"
+    out = ROOT / "outputs" / "LLM_BASELINE_COMPARISON.md"
     out.write_text("\n".join(L), encoding="utf-8")
     print(out.read_text())
 

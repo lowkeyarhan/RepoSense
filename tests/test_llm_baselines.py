@@ -178,7 +178,7 @@ class TestEvaluateResumeAndMetrics(unittest.TestCase):
             cfg = _cfg(sample_per_class=1, sample_seed=42)
             records = evaluate_model("m/test", sample, _StubClient(), cfg, Path(d))
             self.assertEqual(len(records), 2)
-            self.assertEqual(len(list(Path(d).glob("*.jsonl"))), 1)
+            self.assertEqual(len(list(Path(d).glob("json/*.jsonl"))), 1)
             again = evaluate_model("m/test", sample, _StubClient(), cfg, Path(d))
             self.assertEqual(len(again), 2)  # resumed from checkpoint, no new calls needed
 
@@ -196,7 +196,7 @@ class TestEvaluateResumeAndMetrics(unittest.TestCase):
                     all_keys.append(list(rec.keys()))
                     self.assertEqual(list(rec.keys()), list(RESPONSE_FIELDS))
                     self.assertNotIn("reasoning_output", rec)
-                path = next(Path(d).glob(f"*model_{'a' if model.endswith('a') else 'b'}*.jsonl"))
+                path = next(Path(d).glob(f"json/*model_{'a' if model.endswith('a') else 'b'}*.jsonl"))
                 first = json.loads(path.read_text().splitlines()[0])
                 self.assertEqual(list(first.keys()), list(RESPONSE_FIELDS))
             self.assertTrue(all(k == all_keys[0] for k in all_keys))

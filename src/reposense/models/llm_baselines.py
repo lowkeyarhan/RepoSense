@@ -2,7 +2,7 @@
 
 Runs prompted models from .env (reposense/config.py) over a fixed balanced
 validation sample and writes one JSONL file per model under
-outputs/predictions/. Every record, for every model, uses the exact same
+outputs/predictions/json/ (CSV mirrors in outputs/predictions/csv/). Every record, for every model, uses the exact same
 schema (RESPONSE_FIELDS, modeled on the earlier llm_qwen_qwen4...jsonl format):
 
     id, model, true_label, true_label_id, raw_output,
@@ -285,8 +285,11 @@ def evaluate_model(model: str, sample: pd.DataFrame, client: NIMClient,
     Writes llm_<model>_<perclass>perclass_seed<seed>.jsonl (+ .csv mirror),
     every record in RESPONSE_FIELDS order regardless of model.
     """
-    predictions_dir.mkdir(parents=True, exist_ok=True)
-    path = predictions_dir / f"llm_{slugify_model(model)}_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl"
+    json_dir = predictions_dir / "json"
+    csv_dir = predictions_dir / "csv"
+    json_dir.mkdir(parents=True, exist_ok=True)
+    csv_dir.mkdir(parents=True, exist_ok=True)
+    path = json_dir / f"llm_{slugify_model(model)}_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl"
     done = _load_checkpoint(path)
     records = dict(done)
     pending = [row for row in sample.itertuples(index=False) if int(row.id) not in done]
@@ -340,7 +343,8 @@ def evaluate_model(model: str, sample: pd.DataFrame, client: NIMClient,
                 raise
             executor.shutdown(wait=True)
     ordered = [records[int(i)] for i in sample["id"]]
-    pd.DataFrame(ordered, columns=list(RESPONSE_FIELDS)).to_csv(path.with_suffix(".csv"), index=False)
+    pd.DataFrame(ordered, columns=list(RESPONSE_FIELDS)).to_csv(
+        csv_dir / path.name.replace(".jsonl", ".csv"), index=False)
     return ordered
 
 
@@ -367,7 +371,8 @@ def generate_predictions(cfg: LLMConfig, client: NIMClient | None = None, only: 
     predictions_dir = ROOT / "outputs/predictions"
     predictions_dir.mkdir(parents=True, exist_ok=True)
     sample = select_sample(cfg.sample_per_class, cfg.sample_seed)
-    sample_path = predictions_dir / f"llm_sample_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.json"
+    (predictions_dir / "json").mkdir(parents=True, exist_ok=True)
+    sample_path = predictions_dir / "json" / f"llm_sample_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.json"
     sample_path.write_text(json.dumps(
         {"per_class": cfg.sample_per_class, "seed": cfg.sample_seed, "split": "validation",
          "ids": [int(i) for i in sample["id"]],

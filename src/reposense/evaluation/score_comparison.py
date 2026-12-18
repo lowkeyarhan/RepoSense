@@ -7,9 +7,9 @@ count as errors (pred=-1); classical models always emit a label.
 
 Prereq: prediction JSONL files from `PYTHONPATH=src python -m reposense.models.llm_baselines` exist.
 Run:  PYTHONPATH=src python -m reposense.evaluation.score_comparison
-Outputs: outputs/predictions/classical_<model>_*.jsonl (one per classical model,
+Outputs: outputs/predictions/json/classical_<model>_*.jsonl (one per classical model,
 same RESPONSE_FIELDS schema as the LLM JSONL files),
-outputs/predictions/classical_and_llm_on_sample.csv,
+outputs/predictions/csv/classical_and_llm_on_sample.csv,
 outputs/metrics/step05_comparison.{json,csv,md}, outputs/plots/confusion_sample_*.png
 """
 import hashlib
@@ -70,7 +70,7 @@ def llm_predictions(sample: pd.DataFrame, cfg: LLMConfig, predictions_dir: Path 
     preds = {}
     sample_ids = [int(i) for i in sample["id"]]
     for model in cfg.models:
-        path = predictions_dir / f"llm_{slugify_model(model)}_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl"
+        path = predictions_dir / "json" / f"llm_{slugify_model(model)}_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl"
         if not path.exists():
             raise FileNotFoundError(f"{path} missing — run: PYTHONPATH=src python -m reposense.models.llm_baselines")
         by_id = {}
@@ -93,10 +93,11 @@ def llm_predictions(sample: pd.DataFrame, cfg: LLMConfig, predictions_dir: Path 
 def write_classical_jsonl(sample: pd.DataFrame, preds: dict, times: dict,
                           cfg: LLMConfig, pred_dir: Path) -> list[Path]:
     """One JSONL per classical model, same RESPONSE_FIELDS schema as the LLMs."""
+    (pred_dir / "json").mkdir(parents=True, exist_ok=True)
     pred_dir.mkdir(parents=True, exist_ok=True)
     written = []
     for name, ps in preds.items():
-        path = pred_dir / f"classical_{name}_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl"
+        path = pred_dir / "json" / f"classical_{name}_{cfg.sample_per_class}perclass_seed{cfg.sample_seed}.jsonl"
         amortized = round(times[name] / max(len(ps), 1), 4)  # batch predict time / n
         with path.open("w", encoding="utf-8") as fh:
             for (_, row), p in zip(sample.iterrows(), ps):
@@ -147,7 +148,8 @@ def main() -> None:
     wide = {"id": sample["id"].tolist(), "true_label": sample["label"].tolist()}
     for name, ps in preds.items():
         wide[name] = [LABEL_NAMES[int(p)] if isinstance(p, (int, np.integer)) else p for p in ps]
-    pd.DataFrame(wide).to_csv(pred_dir / "classical_and_llm_on_sample.csv", index=False)
+    (pred_dir / "csv").mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(wide).to_csv(pred_dir / "csv" / "classical_and_llm_on_sample.csv", index=False)
 
     # Per-model classical JSONL files in the same unified schema as the LLMs.
     write_classical_jsonl(sample, classical_preds, classical_times, cfg, pred_dir)
