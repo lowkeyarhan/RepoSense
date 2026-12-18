@@ -76,22 +76,18 @@ Processed artifacts (git-ignored): `train_clean.parquet` (1,090,323 rows),
 `validation.parquet` (121,148), `test_clean.parquet` (142,320, official split
 preserved), `sample_train_20k.parquet`. Load via `reposense/data/data_loader.py`.
 Decisions/policy: `outputs/cleaning_decisions.md`.
-The reference repo in `references/issue-report-classification/` is upstream code, not
-RepoSense source — RepoSense code lives in `src/`.
 
 ## Layout
 
 ```text
 docs/                  project docs + step handoffs (start: docs/DEVELOPMENT_ROADMAP.md)
-src/reposense/         data/ (preprocessing, loader, profile) · models/ (classical, llm, distilbert)
-                       evaluation/ (metrics, comparison, report) · inference/ · config.py
+src/reposense/         data/ (preprocessing, data_loader, profile_data) · models/ (train_baselines, llm_baselines)
+                       evaluation/ (metrics, score_comparison, make_comparison_report) · inference/ · llm_config.py
 data/raw/              unchanged downloaded CSVs
 data/processed/        Parquet artifacts (git-ignored; rebuild: PYTHONPATH=src python -m reposense.data.preprocessing)
-notebooks/             01 exploration · 02 preprocessing · 03 classical · 04 llm (05 distilbert in Step 06)
-artifacts/models/      classical/ (joblib) · llm/ · distilbert/
+notebooks/             01 exploration · 02 preprocessing · 03 baseline experiments · 04 llm baselines
+artifacts/models/      classical/ (joblib)
 outputs/               metrics/ · plots/ · predictions/ (+ dataset_profile/cleaning_decisions reports)
-app/                   Streamlit app (Step 08)
-references/            official NLBSE'23 reference repo (upstream, not RepoSense code)
 tests/                 unit tests (PYTHONPATH=src via test sys.path)
 ```
 

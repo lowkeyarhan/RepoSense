@@ -64,18 +64,18 @@ Target machine: MacBook Pro M2 Pro, 16 GB unified memory.
 
 ```text
 RepoSense/
-├── references/issue-report-classification/   # official reference repository
+├── docs/                          # this overview + numbered step handoffs (00–09)
 ├── data/
 │   ├── raw/                       # downloaded, unchanged CSVs
-│   └── processed/                 # cleaned/split data or manifests
+│   └── processed/                 # cleaned/split Parquet artifacts
 ├── notebooks/                     # exploration and experiments
-├── src/                            # reusable Python modules/scripts
-├── models/                          # saved trained model artifacts
-├── app/                             # Streamlit interface
-├── results/
+├── src/reposense/                 # data/ · models/ · evaluation/ · inference/ · llm_config.py
+├── artifacts/models/classical/    # saved trained model artifacts
+├── outputs/
 │   ├── metrics/
 │   ├── plots/
 │   └── predictions/
+├── tests/
 ├── requirements.txt
 └── README.md
 ```
