@@ -169,7 +169,7 @@ def run_all(tuning_configs=TUNING_CONFIGS, final_train_size=FINAL_TRAIN_SIZE,
 
     dummy = DummyClassifier(strategy="most_frequent")
     pred, tt, pt = _fit_predict(dummy, X_tr_tune, y_tr_tune, X_va_sub)
-    majority_tuning = {"model": "majority", "train_time_s": tt, "predict_time_s": pt,
+    dummy_tuning = {"model": "dummy", "train_time_s": tt, "predict_time_s": pt,
                        **metrics_dict(y_va_sub, pred)}
 
     tuning_rows, fitted = [], {}
@@ -185,7 +185,7 @@ def run_all(tuning_configs=TUNING_CONFIGS, final_train_size=FINAL_TRAIN_SIZE,
     best = {}
     for fam in ("logreg", "linearsvc"):
         best[fam] = max((r for r in tuning_rows if r["model"] == fam), key=lambda r: r["macro_f1"])
-    tuning_summary = {"majority": majority_tuning, "experiments": tuning_rows,
+    tuning_summary = {"dummy": dummy_tuning, "experiments": tuning_rows,
                       "best": best, "train_rows": len(X_tr_tune), "val_subset_rows": len(X_va_sub),
                       "seed": SEED}
     (metrics_dir / "baselines_tuning.json").write_text(json.dumps(tuning_summary, indent=2), encoding="utf-8")
@@ -215,22 +215,22 @@ def run_all(tuning_configs=TUNING_CONFIGS, final_train_size=FINAL_TRAIN_SIZE,
     dummy_full = DummyClassifier(strategy="most_frequent")
     t0 = time.perf_counter(); dummy_full.fit(X_train, y_train); tt = round(time.perf_counter() - t0, 2)
     t0 = time.perf_counter(); pred = dummy_full.predict(X_val); pt = round(time.perf_counter() - t0, 2)
-    majority_full = {"model": "majority", "majority_label": LABEL_NAMES[int(dummy_full.predict(["x"])[0])],
+    dummy_metrics = {"model": "dummy", "dummy_label": LABEL_NAMES[int(dummy_full.predict(["x"])[0])],
                      "train_rows": len(X_train), "eval_rows": len(X_val), "seed": SEED,
                      "train_time_s": tt, "predict_time_s": pt, **metrics_dict(y_val, pred)}
-    joblib.dump(dummy_full, models_dir / "majority_baseline.joblib")
-    save_confusion(majority_full["confusion_matrix"], "majority (full validation)", plots_dir / "confusion_majority.png")
+    joblib.dump(dummy_full, models_dir / "dummy_baseline.joblib")
+    save_confusion(dummy_metrics["confusion_matrix"], "dummy (full validation)", plots_dir / "confusion_dummy.png")
 
     # Reload sanity check on the saved LogReg pipeline.
     reloaded = joblib.load(models_dir / "tfidf_logreg.joblib")
     probe = reloaded.predict(["[TITLE] App crashes on startup [BODY] NullPointerException in login screen"])
     reload_check = {"predicted_label_id": int(probe[0]), "predicted_label": LABEL_NAMES[int(probe[0])]}
 
-    final_summary = {"majority": majority_full, "logreg": finals["logreg"],
+    final_summary = {"dummy": dummy_metrics, "logreg": finals["logreg"],
                      "linearsvc": finals["linearsvc"], "reload_check": reload_check}
     (metrics_dir / "baselines_final.json").write_text(json.dumps(final_summary, indent=2), encoding="utf-8")
     comp = pd.DataFrame([
-        {"model": "majority", **{k: majority_full[k] for k in ("macro_f1", "weighted_f1", "accuracy", "train_time_s", "predict_time_s")}},
+        {"model": "dummy", **{k: dummy_metrics[k] for k in ("macro_f1", "weighted_f1", "accuracy", "train_time_s", "predict_time_s")}},
         {"model": "tfidf_logreg", **{k: finals["logreg"][k] for k in ("macro_f1", "weighted_f1", "accuracy", "train_time_s", "predict_time_s")}},
         {"model": "tfidf_linearsvc", **{k: finals["linearsvc"][k] for k in ("macro_f1", "weighted_f1", "accuracy", "train_time_s", "predict_time_s")}},
     ])

@@ -30,7 +30,7 @@ from train_baselines import metrics_dict, save_confusion
 ROOT = Path(__file__).resolve().parent.parent
 LABEL_NAMES = [k for k in sorted(LABEL_MAPPING, key=LABEL_MAPPING.get)]
 CLASSICAL_MODELS = {
-    "majority": "majority_baseline.joblib",
+    "dummy": "dummy_baseline.joblib",
     "tfidf_logreg": "tfidf_logreg.joblib",
     "tfidf_linearsvc": "tfidf_linearsvc.joblib",
 }
@@ -157,7 +157,7 @@ def main() -> None:
                        f"{name} (fixed validation sample n={s['n']})",
                        plots_dir / f"confusion_sample_{slugify_model(name)}.png")
 
-    order = ["majority", "tfidf_logreg", "tfidf_linearsvc", *cfg.models]
+    order = ["dummy", "tfidf_logreg", "tfidf_linearsvc", *cfg.models]
     rows = [{"model": m, "n": scores[m]["n"], "macro_f1": scores[m]["macro_f1"],
              "weighted_f1": scores[m]["weighted_f1"], "accuracy": scores[m]["accuracy"],
              "invalid": scores[m]["invalid_count"], "invalid_rate": scores[m]["invalid_rate"]}
