@@ -37,7 +37,7 @@ cp .env.example .env   # then set NVIDIA_API_KEY=nvapi-... in .env (git-ignored)
 
 Configurable in `.env` (loaded by `src/llm_config.py`, real env vars win).
 Providers are per-model (`ollama` | `transformers` | `nim`): `LLM_PROVIDER_A` / `LLM_PROVIDER_B`,
-`LLM_MODEL_A` / `LLM_MODEL_B` (Step 05 local pair: Qwen2.5-7B-Instruct + FLAN-T5-Small),
+`LLM_MODEL_A` / `LLM_MODEL_B` (Step 05 local pair: MiMo-V2.6-9B + Ornith-1.5-9B via Ollama),
 `OLLAMA_BASE_URL`, `LLM_DEVICE`, and for hosted NIM only `LLM_API_KEY` / `LLM_BASE_URL`
 (`NVIDIA_*` legacy aliases also work), `LLM_TEMPERATURE`,
 `LLM_MAX_TOKENS`, `LLM_TIMEOUT_S`, `LLM_MAX_RETRIES`, `LLM_MIN_INTERVAL_S`,

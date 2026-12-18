@@ -8,10 +8,10 @@ Evaluate prompted instruction-following models as comparison baselines. These ar
 
 Run locally on the target MacBook Pro M2 Pro (16GB unified memory). No external API:
 
-- Primary: Qwen2.5-7B-Instruct, GGUF Q4_K_M via Ollama (`qwen2.5:7b-instruct-q4_K_M`, ~4.5GB, Metal GPU)
-- Secondary: FLAN-T5-Small via Hugging Face Transformers (local, MPS/CPU)
+- Primary: MiMo-V2.6-Distill-Qwen-9B via Ollama (`mimo-v2.6:9b`, smallest tag, ~6.6–8.7GB by quantization, 256K context)
+- Secondary: Ornith-1.5-9B via Ollama (`ornith-1.5:9b`, smallest tag, ~6.6GB, 256K context)
 
-Proposal originally listed Qwen2.5-3B-Instruct + FLAN-T5-Small. The 7B Qwen is a documented size bump (fits 16GB with headroom, stronger single-label instruction following); `qwen2.5:3b-instruct-q4_K_M` (~2GB) is the recorded exact-proposal fallback.
+Both are 9B thinking-capable instruct models served locally by Ollama (Metal GPU); run sequentially so only one ~7–9GB model is loaded at a time on the 16GB machine. Proposal originally listed Qwen2.5-3B-Instruct + FLAN-T5-Small; an interim Qwen2.5-7B + FLAN-T5 decision was superseded by this user choice on 2026-12-18. Model installation/pulling is done by the user (not by agents) due to bandwidth constraints.
 
 Cloud/NIM alternatives evaluated and rejected with evidence (2026-12-16): Gemma NIM ids return 404 "function not found for account" for this API key; Laguna-XS-2.1 is 33B total/20GB Q4 (maker recommends 36GB RAM) — exceeds 16GB; MiniMax-M3.1-Flash is 428B total (~252GB weights) — cloud/datacenter only; Qwen4-35B-A3B is a reasoning model (empty content observed, latency drift, per-function 429 throttling under sustained calls).
 
@@ -59,7 +59,7 @@ Refine category definitions using the dataset's documented label semantics. Do n
 
 ## Compute notes
 
-Run sequentially and monitor memory on the M2 Pro (16GB). Ollama serves Qwen with Metal GPU acceleration (keep the model loaded between calls; cap context/body length as in `src/llm_config.py`). FLAN-T5-Small runs via Transformers on MPS/CPU. No network/API key needed and no issue data leaves the machine. Use the exact same fixed validation sample, system prompt, and unified JSONL response schema for both local models, and score them against the classical same-sample predictions from Step 04 artifacts.
+Run sequentially and monitor memory on the M2 Pro (16GB). Ollama serves both models locally with Metal GPU acceleration (keep one model loaded at a time; cap context/body length as in `src/llm_config.py`). No network/API key needed for local providers and no issue data leaves the machine. Use the exact same fixed validation sample, system prompt, and unified JSONL response schema for both local models, and score them against the classical same-sample predictions from Step 04 artifacts. Providers remain configurable per model in `.env` (`ollama` | `transformers` | `nim`), so either model can be switched back to a hosted endpoint by changing its provider + model id + key.
 
 ## Metrics
 

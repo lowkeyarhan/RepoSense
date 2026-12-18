@@ -41,7 +41,7 @@ The official repository contains notebooks describing dataset construction and F
 
 ### Prompted baselines (Step 05)
 Prompted LLMs run **locally** on the target machine (decided 2026-12-18):
-Qwen2.5-7B-Instruct via Ollama (GGUF Q4_K_M) + FLAN-T5-Small via Transformers.
+MiMo-V2.6-Distill-Qwen-9B (`mimo-v2.6:9b`) + Ornith-1.5-9B (`ornith-1.5:9b`), both via Ollama (smallest tags, ~6.6–8.7GB each, run sequentially on 16GB).
 Cloud/NIM hosted models were evaluated and rejected (Gemma function-not-provisioned
 for the API key; Laguna-XS-2.1 33B/20GB and MiniMax-M3.1-Flash 428B exceed 16GB local
 memory; Qwen4 reasoning model showed empty outputs and 429 throttling).
