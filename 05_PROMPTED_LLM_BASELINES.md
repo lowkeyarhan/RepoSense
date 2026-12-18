@@ -8,7 +8,7 @@ Evaluate prompted instruction-following models as comparison baselines. These ar
 
 Run locally on the target MacBook Pro M2 Pro (16GB unified memory). No external API:
 
-- Primary: MiMo-V2.6-Distill-Qwen-9B via Ollama (`mimo-v2.6:9b`, smallest tag, ~6.6–8.7GB by quantization, 256K context)
+- Primary: MiMo-V2.6-Distill-Qwen-9B via Ollama (`mimo-v2.6:latest` = the 9B tag, 8.7GB installed, 256K context)
 - Secondary: Ornith-1.5-9B via Ollama (`ornith-1.5:9b`, smallest tag, ~6.6GB, 256K context)
 
 Both are 9B thinking-capable instruct models served locally by Ollama (Metal GPU); run sequentially so only one ~7–9GB model is loaded at a time on the 16GB machine. Proposal originally listed Qwen2.5-3B-Instruct + FLAN-T5-Small; an interim Qwen2.5-7B + FLAN-T5 decision was superseded by this user choice on 2026-12-18. Model installation/pulling is done by the user (not by agents) due to bandwidth constraints.
