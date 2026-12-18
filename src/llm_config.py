@@ -32,14 +32,15 @@ def parse_env_file(path: str | Path) -> dict[str, str]:
 class LLMConfig:
     api_key: str = ""
     base_url: str = "https://integrate.api.nvidia.com/v1"
-    model_a: str = "minimaxai/minimax-m3.1-flash"
-    model_b: str = "poolside/laguna-xs-2.1"
+    model_a: str = "qwen2.5:7b-instruct-q4_K_M"
+    model_b: str = "google/flan-t5-small"
     temperature: float = 0.0
     top_p: float = 1.0
     max_tokens: int = 1024
     timeout_s: float = 60.0
     max_retries: int = 8
-    min_interval_s: float = 1.6  # ~37 req/min, safely under the free-tier 40/min cap
+    min_interval_s: float = 0.4  # global start spacing across workers; 429s handled by backoff
+    workers: int = 4
     sample_per_class: int = 100
     sample_seed: int = 42
     body_max_chars: int = 2000
@@ -80,6 +81,7 @@ class LLMConfig:
             timeout_s=float(get("LLM_TIMEOUT_S", cls.timeout_s)),
             max_retries=int(get("LLM_MAX_RETRIES", cls.max_retries)),
             min_interval_s=float(get("LLM_MIN_INTERVAL_S", cls.min_interval_s)),
+            workers=int(get("LLM_WORKERS", cls.workers)),
             sample_per_class=int(get("LLM_SAMPLE_PER_CLASS", cls.sample_per_class)),
             sample_seed=int(get("LLM_SAMPLE_SEED", cls.sample_seed)),
             body_max_chars=int(get("LLM_BODY_MAX_CHARS", cls.body_max_chars)),
