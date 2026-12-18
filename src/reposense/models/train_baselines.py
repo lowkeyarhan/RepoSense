@@ -125,8 +125,9 @@ def run_all(tuning_configs=TUNING_CONFIGS, final_train_size=FINAL_TRAIN_SIZE,
             val_subset_size=VAL_SUBSET_SIZE, final_max_features=FINAL_MAX_FEATURES) -> dict:
     models_dir = ROOT / "artifacts" / "models" / "classical"
     metrics_dir = ROOT / "outputs/metrics"
+    csv_dir, json_dir = metrics_dir / "csv", metrics_dir / "json"
     plots_dir = ROOT / "outputs/plots"
-    for d in (models_dir, metrics_dir, plots_dir):
+    for d in (models_dir, metrics_dir, csv_dir, json_dir, plots_dir):
         d.mkdir(parents=True, exist_ok=True)
 
     # --- Tuning phase: 20k train sample -> 10k validation subset ---
@@ -156,9 +157,9 @@ def run_all(tuning_configs=TUNING_CONFIGS, final_train_size=FINAL_TRAIN_SIZE,
     tuning_summary = {"dummy": dummy_tuning, "experiments": tuning_rows,
                       "best": best, "train_rows": len(X_tr_tune), "val_subset_rows": len(X_va_sub),
                       "seed": SEED}
-    (metrics_dir / "baselines_tuning.json").write_text(json.dumps(tuning_summary, indent=2), encoding="utf-8")
+    (json_dir / "baselines_tuning.json").write_text(json.dumps(tuning_summary, indent=2), encoding="utf-8")
     pd.DataFrame([{k: v for k, v in r.items() if k not in ("per_class", "confusion_matrix")}
-                  for r in tuning_rows]).to_csv(metrics_dir / "baselines_tuning.csv", index=False)
+                  for r in tuning_rows]).to_csv(csv_dir / "baselines_tuning.csv", index=False)
 
     # --- Final phase: retrain winners on 100k train, evaluate on FULL validation ---
     cfg_by_key = {(c["family"], c["analyzer"], c["C"], c["class_weight"]): c for c in tuning_configs}
@@ -196,13 +197,13 @@ def run_all(tuning_configs=TUNING_CONFIGS, final_train_size=FINAL_TRAIN_SIZE,
 
     final_summary = {"dummy": dummy_metrics, "logreg": finals["logreg"],
                      "linearsvc": finals["linearsvc"], "reload_check": reload_check}
-    (metrics_dir / "baselines_final.json").write_text(json.dumps(final_summary, indent=2), encoding="utf-8")
+    (json_dir / "baselines_final.json").write_text(json.dumps(final_summary, indent=2), encoding="utf-8")
     comp = pd.DataFrame([
         {"model": "dummy", **{k: dummy_metrics[k] for k in ("macro_f1", "weighted_f1", "accuracy", "train_time_s", "predict_time_s")}},
         {"model": "tfidf_logreg", **{k: finals["logreg"][k] for k in ("macro_f1", "weighted_f1", "accuracy", "train_time_s", "predict_time_s")}},
         {"model": "tfidf_linearsvc", **{k: finals["linearsvc"][k] for k in ("macro_f1", "weighted_f1", "accuracy", "train_time_s", "predict_time_s")}},
     ])
-    comp.to_csv(metrics_dir / "baseline_comparison.csv", index=False)
+    comp.to_csv(csv_dir / "baseline_comparison.csv", index=False)
     md = ["# Baseline comparison (Step 04)", "",
           "Finalists retrained on 100,000 stratified train rows (seed 42), evaluated on the",
           "full validation split (121,148 rows). Tuning details: `baselines_tuning.csv`.", "",

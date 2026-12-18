@@ -10,7 +10,8 @@ Run:  PYTHONPATH=src python -m reposense.evaluation.score_comparison
 Outputs: outputs/predictions/json/classical_<model>_*.jsonl (one per classical model,
 same RESPONSE_FIELDS schema as the LLM JSONL files),
 outputs/predictions/csv/classical_and_llm_on_sample.csv,
-outputs/metrics/step05_comparison.{json,csv,md}, outputs/plots/confusion_sample_*.png
+outputs/metrics/json/step05_comparison.json, outputs/metrics/csv/step05_comparison.csv,
+outputs/metrics/step05_comparison.md, outputs/plots/confusion_sample_*.png
 """
 import hashlib
 import json
@@ -164,7 +165,9 @@ def main() -> None:
              "weighted_f1": scores[m]["weighted_f1"], "accuracy": scores[m]["accuracy"],
              "invalid": scores[m]["invalid_count"], "invalid_rate": scores[m]["invalid_rate"]}
             for m in order]
-    pd.DataFrame(rows).to_csv(metrics_dir / "step05_comparison.csv", index=False)
+    (metrics_dir / "csv").mkdir(parents=True, exist_ok=True)
+    (metrics_dir / "json").mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(metrics_dir / "csv" / "step05_comparison.csv", index=False)
 
     summary = {
         "sample": {"split": "validation", "per_class": cfg.sample_per_class, "seed": cfg.sample_seed,
@@ -175,7 +178,7 @@ def main() -> None:
         "results": scores,
         "invalid_by_model": invalid_by_model,
     }
-    (metrics_dir / "step05_comparison.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    (metrics_dir / "json" / "step05_comparison.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     md = ["# Step 05 comparison — same sample for every model", "",
           f"Fixed balanced validation sample: {cfg.sample_per_class}/class (n={len(sample)}), seed {cfg.sample_seed}.",
           "Classical pipelines: Step 04 saved artifacts. LLMs: zero-shot prompted (not fine-tuned).",

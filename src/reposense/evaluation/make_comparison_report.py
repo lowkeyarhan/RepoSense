@@ -68,7 +68,7 @@ def main() -> None:
         aligned_preds[model] = preds(recs, aligned_ids)
     aligned_scores = score_predictions(ytrue(aligned_ids), aligned_preds) if aligned_ids else {}
     support = Counter(true_by_id[i] for i in aligned_ids)
-    step04 = json.loads((ROOT / "outputs/metrics/baselines_final.json").read_text())
+    step04 = json.loads((ROOT / "outputs/metrics/json/baselines_final.json").read_text())
 
     leader = max(aligned_scores, key=lambda m: aligned_scores[m]["macro_f1"]) if aligned_scores else "—"
     mimo = next((m for m in llms if "mimo" in m.lower()), None)
