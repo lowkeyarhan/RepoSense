@@ -8,7 +8,7 @@ Protocol (leakage-safe):
     evaluated once on the FULL validation split.
  3. The official test split is never loaded here.
 
-Run:  PYTHONPATH=src python -m reposense.models.classical
+Run:  PYTHONPATH=src python -m reposense.models.train_baselines
 Artifacts: models/*.joblib, outputs/metrics/baselines_*.json/csv,
 baseline_comparison.md, outputs/plots/confusion_*.png
 """

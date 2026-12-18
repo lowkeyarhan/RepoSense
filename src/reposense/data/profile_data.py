@@ -2,7 +2,7 @@
 
 Streams both CSVs in chunks; never loads a full file into memory.
 Run directly to regenerate outputs/dataset_profile.md and outputs/plots/*.png:
-    PYTHONPATH=src python -m reposense.data.profile
+    PYTHONPATH=src python -m reposense.data.profile_data
 """
 import hashlib
 import json

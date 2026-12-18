@@ -12,7 +12,7 @@ from reposense.models.llm_baselines import (  # noqa: E402
     RESPONSE_FIELDS, NIMClient, RateLimiter, build_prompt,
     client_for_model, evaluate_model, parse_label,
 )
-from reposense.config import LLMConfig  # noqa: E402
+from reposense.llm_config import LLMConfig  # noqa: E402
 
 
 class TestPromptAndParse(unittest.TestCase):

@@ -30,7 +30,7 @@ import pyarrow.parquet as pq
 import requests
 
 from reposense.data.data_loader import PROCESSED, SPLIT_FILES
-from reposense.config import LLMConfig
+from reposense.llm_config import LLMConfig
 from reposense.data.preprocessing import LABEL_MAPPING
 
 ROOT = Path(__file__).resolve().parent.parent.parent.parent

@@ -6,7 +6,7 @@ full-validation results from Step 04 are NOT used here. LLM invalid parses
 count as errors (pred=-1); classical models always emit a label.
 
 Prereq: prediction JSONL files from `PYTHONPATH=src python -m reposense.models.llm_baselines` exist.
-Run:  PYTHONPATH=src python -m reposense.evaluation.comparison
+Run:  PYTHONPATH=src python -m reposense.evaluation.score_comparison
 Outputs: outputs/predictions/classical_<model>_*.jsonl (one per classical model,
 same RESPONSE_FIELDS schema as the LLM JSONL files),
 outputs/predictions/classical_and_llm_on_sample.csv,
@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 from reposense.models.llm_baselines import RESPONSE_FIELDS, select_sample, slugify_model
-from reposense.config import LLMConfig
+from reposense.llm_config import LLMConfig
 from reposense.data.preprocessing import LABEL_MAPPING
 from reposense.evaluation.metrics import metrics_dict, save_confusion
 

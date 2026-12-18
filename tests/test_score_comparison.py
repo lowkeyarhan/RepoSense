@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from reposense.evaluation.comparison import score_predictions  # noqa: E402
+from reposense.evaluation.score_comparison import score_predictions  # noqa: E402
 
 
 class TestScorePredictions(unittest.TestCase):

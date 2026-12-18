@@ -5,7 +5,7 @@ outputs/predictions/LLM_BASELINE_COMPARISON.md. Safe to run mid-generation:
 incomplete LLMs are scored only on their completed ids, with classical
 models re-scored on that exact aligned subset for a fair comparison.
 
-Run:  PYTHONPATH=src python -m reposense.evaluation.report
+Run:  PYTHONPATH=src python -m reposense.evaluation.make_comparison_report
 """
 import glob
 import json
@@ -15,9 +15,9 @@ from pathlib import Path
 
 import numpy as np
 
-from reposense.config import LLMConfig
+from reposense.llm_config import LLMConfig
 from reposense.models.llm_baselines import slugify_model
-from reposense.evaluation.comparison import score_predictions, LABEL_NAMES
+from reposense.evaluation.score_comparison import score_predictions, LABEL_NAMES
 
 ROOT = Path(__file__).resolve().parent.parent.parent.parent
 PRED = ROOT / "outputs/predictions"
@@ -125,7 +125,7 @@ def main() -> None:
     L += ["", "## Files & reproducibility", "",
           "- Classical predictions (400 each): `classical_dummy_100perclass_seed42.jsonl`, `classical_tfidf_logreg_…`, `classical_tfidf_linearsvc_…`",
           "- LLM predictions: one `llm_<model>_100perclass_seed42.jsonl` per model, unified 10-field schema, no reasoning field.",
-          "- Regenerate this report anytime: `PYTHONPATH=src python -m reposense.evaluation.report`",
+          "- Regenerate this report anytime: `PYTHONPATH=src python -m reposense.evaluation.make_comparison_report`",
           "- Generate LLM predictions: `PYTHONPATH=src python -m reposense.models.llm_baselines --only A|B` (checkpointed/resumable per model).",
           "- Invalid LLM parses count as errors (never silently dropped). Models are zero-shot prompted, not fine-tuned.",
           ""]

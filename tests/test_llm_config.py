@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from reposense.config import LLMConfig, parse_env_file  # noqa: E402
+from reposense.llm_config import LLMConfig, parse_env_file  # noqa: E402
 
 
 class TestParseEnvFile(unittest.TestCase):

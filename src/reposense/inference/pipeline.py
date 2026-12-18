@@ -1,6 +1,6 @@
 """Inference helpers (Step 08 preview): load a saved classical pipeline and predict.
 
-The full Streamlit app lives in app/streamlit_app.py and will reuse these helpers.
+The full Streamlit app (Step 08, app/) will reuse these helpers.
 """
 from pathlib import Path
 
